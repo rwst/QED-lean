@@ -256,13 +256,35 @@ The two finite parts depend on conventions, and the sum depends on fewer of them
 Here $B$ is fixed by the electron on the mass shell, as in~\cite{KK}. This choice gives the historical
 values of the two parts.
 
-\section{What is not shown here}
+\section{The proof in Lean}
 
-The magnetic moment of IId is proved in Lean, from the corrected propagator (23) to the closed form.
-The theorem is \texttt{magneticMoment\_IId}. The sum with IIc is proved there too, in the theorem
-\texttt{magneticMoment\_IIc\_add\_IId}. The derivation of (23) from the Feynman rules, the constant in
-front of IId, and the equality of the two renormalization constants are proved only here, by hand and
-by computer algebra. The other diagrams of order $\alpha^2$ are not treated.
+The results of this note are proved in Lean, in the directory \url{KarplusKroll/} of this repository:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Step & Theorem \\
+\midrule
+the loop integral, $\Sigma=\frac\alpha{2\pi}f(P)$ & \texttt{selfReg\_eq}\\
+$f(0)$ is the shift of the mass & \texttt{selfReg\_mul\_spinor}\\
+the two constants $B$ are equal & \texttt{selfB\_eq\_renormB}\\
+Ward identity between the two loops & \texttt{selfReg\_sub\_eq\_vertexReg}\\
+\eqref{rest} and the propagator (23), for $M\to\infty$ & \texttt{tendsto\_correctedProp}\\
+constant in front of IId, from the rules & \texttt{positionIId\_eq}\\
+(43) with its prefactor & \texttt{tendsto\_amplitudeIId\_add\_mirror}\\
+the factor $-1/4\pi^2$ in \eqref{amp} & \texttt{prefactor43\_smul\_integral}\\
+the magnetic moment \eqref{mom} & \texttt{isMagneticMoment\_IId}\\
+its closed form & \texttt{magneticMoment\_IId}\\
+the sum with IIc & \texttt{magneticMoment\_IIc\_add\_IId}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Ward identity holds at every value of the regulator. With $\Lambda_\mu$ for the one-loop vertex it is
+$\Sigma(p')-\Sigma(p'')=i(p'-p'')_\mu\Lambda_\mu(p',p'')$, and for $p'\to p''$ it gives the relation between
+$\partial\Sigma/\partial p_\mu$ and the vertex in Section~1.
+
+Not proved in Lean are the rotation $d^4k=i\,d^4k_E$, which is part of the definitions, and the exchange
+of $M\to\infty$ with the integral over the momentum of the outer photon. The other diagrams of order
+$\alpha^2$ are not treated.
 
 \begin{thebibliography}{9}
 \bibitem{KK} R.~Karplus and N.~M.~Kroll, \emph{Fourth-order corrections in quantum electrodynamics

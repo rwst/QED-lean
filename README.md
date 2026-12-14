@@ -57,7 +57,14 @@ All theorems below are in the namespace `KarplusKroll`.
 | Diagram IIc gives the integrand of (42), corrected | (42) | `tendsto_diagramReg_dirac` | [DiracMatrices](KarplusKroll/DiracMatrices.lean) |
 | It does not give the integrand of (42) as printed | (42) | `not_tendsto_diagramReg_printed_dirac` | [DiracMatrices](KarplusKroll/DiracMatrices.lean) |
 | Prefactor of (42), from IIc and its mirror image | (34), (42) | `tendsto_amplitude_add_mirror_dirac` | [Prefactor](KarplusKroll/Prefactor.lean) |
-
+| Electron self-energy as an integral over a Feynman parameter | (15)–(18) | `selfReg_eq` | [SelfEnergy](KarplusKroll/SelfEnergy.lean) |
+| The self-energy shifts the mass of an electron at rest | (22) | `selfReg_mul_spinor` | [SelfEnergy](KarplusKroll/SelfEnergy.lean) |
+| The renormalization constants of the self-energy and of the vertex are equal | (24) | `selfB_eq_renormB` | [SelfEnergyRenormalized](KarplusKroll/SelfEnergyRenormalized.lean) |
+| Ward identity between the two loops, at finite momentum transfer | | `selfReg_sub_eq_vertexReg` | [SelfEnergyRenormalized](KarplusKroll/SelfEnergyRenormalized.lean) |
+| Renormalized electron propagator, regulator removed | (22), (23) | `tendsto_correctedProp` | [SelfEnergyRenormalized](KarplusKroll/SelfEnergyRenormalized.lean) |
+| Constant in front of IId, from the rules in position space | (1)–(6), (36d) | `positionIId_eq` | [PositionIId](KarplusKroll/PositionIId.lean) |
+| Diagram IId and its mirror image give (43), with one momentum corrected | (43) | `tendsto_amplitudeIId_add_mirror_dirac` | [PrefactorIId](KarplusKroll/PrefactorIId.lean) |
+| (42) and (43) in units of $(\alpha/\pi)^2$ times the vertex of lowest order | | `prefactor42_smul_integral`, `prefactor43_smul_integral` | [PrefactorIId](KarplusKroll/PrefactorIId.lean) |
 | Absolute convergence of the loop integral of IIc, with a regulator for the outer photon | (42) | `integrable_vertexIIc` | [IIcIntegrable](KarplusKroll/IIcIntegrable.lean) |
 | Magnetic moment of IIc in closed form | compare (61) | `magneticMoment_IIc_dirac` | [DiracMoment](KarplusKroll/DiracMoment.lean) |
 | Magnetic moment of IId as an integral over parameters | (43), (56) | `isMagneticMoment_IId` | [DiagramIId](KarplusKroll/DiagramIId.lean) |
@@ -94,17 +101,20 @@ read the definitions in the files above. These are the choices made:
   of the second one, first for $L\to\infty$ and then for $q\to0$. The electron momenta are $p_1=in$ and
   $p_2=ie$ with real unit vectors $n$ and $e$ of Euclidean space, so both electrons are exactly on the
   mass shell. `isMagneticMoment_unique_dirac` shows that this value is unique.
-- **Diagram IId** starts from (23), the renormalized correction to the electron propagator, as a
-  definition. Its derivation from the Feynman rules is in the note on IId, not in Lean. The same holds
-  for the constant in front of IId.
-- **Position space.** `positionIIc_eq` is proved for functions with a Fourier inversion formula, for
+- **Diagram IId.** The self-energy has the same regulator $M$ as the vertex. Two terms are subtracted
+  from it: the shift of the mass, and the constant $B$ times $i\gamma p+\kappa$. The first is fixed by the
+  condition that an electron at rest gets no correction. The second is the constant that is
+  subtracted from the vertex in IIc. As for IIc, (43) is derived at fixed momentum $k\ne0$ of the outer
+  photon, and $M\to\infty$ is taken before the integral over $k$.
+- **Position space.** `positionIIc_eq` and `positionIId_eq` are proved for functions with a Fourier inversion formula, for
   example Schwartz functions, in place of the propagators. For the Feynman propagators themselves
   the position integrals are only formal, as they are in [KK]. The constant is then carried over to
   the propagators by definition.
 - **The factor 2 in (42)** comes from the mirror image of IIc, in which the other photon vertex is
   corrected. The two graphs are not equal as matrices. The mirror image is IIc read backwards, with
   the momenta of the two electrons exchanged. This leaves the coefficients of $\gamma_\mu$ and of the
-  magnetic-moment term $\sigma_{\mu\nu}(p_1-p_2)_\nu$ unchanged.
+  magnetic-moment term $\sigma_{\mu\nu}(p_1-p_2)_\nu$ unchanged. The same holds for IId and the
+  prefactor of (43).
 
 ## The magnetic moment of IIc
 
@@ -138,10 +148,11 @@ last integral is almost elementary.
 
 Diagram IId has a self-energy on the electron line in place of the corrected photon vertex. The note
 [`notes/IId.pdf`](notes/IId.pdf) derives it from the Feynman rules to the closed form, Eq. (57) of [KK].
-In Lean the steps from (23) to (57) are proved. The steps published there, (22), (43) and (54)–(57), are confirmed; in (43)
+All these steps are also proved in Lean. The steps published there, (22), (23), (43) and (54)–(57), are
+confirmed; in (43)
 one momentum is misprinted, $p_1-k$ instead of $p_2-k$. The infrared terms of IIc and IId cancel
 already in the integrand. For this the vertex in IIc and the self-energy in IId must be
-renormalized with the same constant. The note shows that they are, at every value of the regulator. It
+renormalized with the same constant. They are, at every value of the regulator. The note
 also explains which conventions fix the separate values of IIc and IId, but do not change the sum. The
 calculation is done by [`iid.py`](checks/iid.py).
 

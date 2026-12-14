@@ -11,7 +11,9 @@ public import KarplusKroll.ParamBounds
 # Diagram IId and its magnetic moment for a fixed photon mass
 
 In diagram IId the electron propagator `S(p₂-k)` of the one-loop vertex is replaced by its
-renormalized second-order correction, Karplus–Kroll (23).
+renormalized second-order correction, Karplus–Kroll (23). The correction is derived from the Feynman
+rules in `KarplusKroll.SelfEnergyRenormalized`, and (43) with its prefactor in
+`KarplusKroll.PrefactorIId`.
 
 ## Main definitions and statements
 
