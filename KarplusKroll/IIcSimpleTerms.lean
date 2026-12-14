@@ -441,7 +441,7 @@ private lemma hasMagneticPart_termN [CompleteSpace A] (h : EuclideanGamma γ) (h
     congr 2 <;> ring
   · ring
 
-private lemma integrable_termN (hl : 0 < lam) (hL : lam ≤ L) (μ : Fin 4) :
+lemma integrable_termN (hl : 0 < lam) (hL : lam ≤ L) (μ : Fin 4) :
     Integrable (fun x : E4 × ℝ × ℝ => termN γ lam L x μ)
       (volume.prod (volume.restrict unitSq)) := by
   obtain ⟨K, hK, hd⟩ := exists_coefC_mul_le hl
