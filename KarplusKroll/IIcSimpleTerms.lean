@@ -6,6 +6,8 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import KarplusKroll.IIcDenominator
+public import KarplusKroll.IIcLimit
+public import KarplusKroll.OuterPair
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -515,5 +517,223 @@ private lemma integrable_termN (hl : 0 < lam) (hL : lam ≤ L) (μ : Fin 4) :
       _ ≤ K * innerBound p * ((3 * (‖γ μ‖ * C) + 6 * ‖γ μ‖) * (‖k‖⁻¹ * (1 + ‖k‖ ^ 2))) := by
           gcongr
       _ = _ := by ring
+
+/-- **The term without the propagator of the outgoing electron has no magnetic moment.** -/
+theorem isMagneticMoment_termN [CompleteSpace A] (h : EuclideanGamma γ) (hl : 0 < lam) :
+    IsMagneticMoment γ (fun L _ μ => ∫ k : E4, ∫ p, termN γ lam L (k, p) μ
+      ∂(volume.restrict unitSq)) 0 := by
+  have hfam := IsMagneticMoment.of_magneticPart (γ := γ) h (V := fun L _ μ => ∫ k : E4, ∫ p,
+    termN γ lam L (k, p) μ ∂(volume.restrict unitSq)) (g := fun _ _ => 0) (G := fun _ => 0) (m := 0)
+    (Eventually.of_forall fun n => ⟨?_, tendsto_const_nhds⟩) tendsto_const_nhds
+  · exact hfam.congr_value (mul_zero _)
+  · filter_upwards [eventually_ge_atTop lam] with L hL
+    exact (HasMagneticPart.family (Φ := fun x μ => termN γ lam L x μ) (integrable_termN hl hL)
+      (ae_mem_unitSq.mono fun p hp => hasMagneticPart_termN h hl hL hp)
+      (integrable_zero _ _ _)).congr (integral_zero _ _)
+
+/-! ## The numerator with both electrons -/
+
+lemma hasMagneticPart_numPair (h : EuclideanGamma γ) (hn : ‖n‖ = 1) (a b ρ U w : ℝ) :
+    HasMagneticPart γ n (fun μ => (numPair γ n a b μ).eval
+      fun i => I * outerN n (ρ • restVec) U w i)
+      ((a * (2 * (U * w + U * (1 - w) * ρ) * (1 - (U * w + U * (1 - w) * ρ)))
+        + b * (2 * (U * w) * (1 - U * w) * (1 - ⟪n, restVec⟫)) : ℝ) : ℂ) := by
+  have h2 := magnetic_two h hn ((U * w : ℝ) : ℂ) ((U * (1 - w) * ρ : ℝ) : ℂ)
+  have h3 := magnetic_slash_two h hn ((U * w : ℝ) : ℂ) ((U * (1 - w) * ρ : ℝ) : ℂ)
+  convert (h2.smul a).add (h3.smul b) using 1
+  · funext μ
+    rw [eval_numPair, electronNum_outerN, electronNum_outerN]
+    rfl
+  · push_cast; ring
+
+lemma trace_numPair (h : EuclideanGamma γ) (n : E4) (a b : ℝ) :
+    HasMagneticPart γ n (fun μ => (numPair γ n a b μ).trace) ((2 * b : ℝ) : ℂ) := by
+  have h1 := magnetic_trace h n 1
+  have h2 := magnetic_slash_trace h (n := n)
+  convert (h1.smul a).add (h2.smul b) using 1
+  · funext μ
+    simp only [numPair, QuadPoly.trace, QuadPoly.bil, LinearMap.add_apply, LinearMap.smul_apply,
+      Finset.sum_add_distrib, Finset.smul_sum, one_smul, Pi.add_apply, Pi.smul_apply]
+  · push_cast; ring
+
+lemma exists_numPair_le (γ : Fin 4 → A) (n : E4) (μ : Fin 4) : ∃ C, 0 ≤ C ∧ ∀ (a b : ℝ) (k : E4),
+    ‖(numPair γ n a b μ).eval fun i => (k i : ℂ)‖ ≤ (|a| + |b|) * C * (1 + ‖k‖ ^ 2) := by
+  obtain ⟨C, hC, hb⟩ := exists_norm_forms_le γ n μ
+  refine ⟨C, hC, fun a b k => ?_⟩
+  obtain ⟨-, b2, -, b4⟩ := hb k
+  rw [eval_numPair]
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_smul, norm_smul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs]
+  calc _ ≤ |a| * (C * (1 + ‖k‖ ^ 2)) + |b| * (C * (1 + ‖k‖ ^ 2)) := by gcongr
+    _ = _ := by ring
+
+lemma sm_numPair (n : E4) {a b : ℝ × ℝ → ℝ} (ha : Measurable a) (hb : Measurable b) (μ : Fin 4) :
+    AEStronglyMeasurable (fun x : E4 × ℝ × ℝ =>
+      (numPair γ n (a x.2) (b x.2) μ).eval fun i => (x.1 i : ℂ))
+      (volume.prod (volume.restrict unitSq)) := by
+  have h1 : Continuous fun x : E4 × ℝ × ℝ => electronNum γ 1 (extMom n - fun i => (x.1 i : ℂ)) :=
+    (continuous_electronNum n).comp continuous_fst
+  have h2 : Continuous fun x : E4 × ℝ × ℝ => electronNum γ 1 (extMom restVec - fun i => (x.1 i : ℂ)) :=
+    (continuous_electronNum restVec).comp continuous_fst
+  simp only [eval_numPair, vertexForm_apply, slashForm_apply]
+  refine AEStronglyMeasurable.add (AEStronglyMeasurable.smul ?_ ?_) (AEStronglyMeasurable.smul ?_ ?_)
+  · exact (Complex.measurable_ofReal.comp (ha.comp measurable_snd)).aestronglyMeasurable
+  · exact Continuous.aestronglyMeasurable (by fun_prop)
+  · exact (Complex.measurable_ofReal.comp (hb.comp measurable_snd)).aestronglyMeasurable
+  · exact Continuous.aestronglyMeasurable (by fun_prop)
+
+/-! ## The renormalization term -/
+
+private noncomputable def coefH (lam : ℝ) (p : ℝ × ℝ) : ℝ :=
+  -2 * (p.1 * (1 - p.1 - p.1 ^ 2 / 2) / Lam0Sq 1 lam p.1)
+
+private noncomputable def loopH (γ : Fin 4 → A) (lam L : ℝ) (n : E4) (μ : Fin 4) (k : E4) : A :=
+  (photonReg lam L k * (shiftDen n 0 k * shiftDen restVec 0 k)⁻¹)
+    • (numPair γ n 1 0 μ).eval fun i => (k i : ℂ)
+
+private lemma integrable_loopH (hl : 0 < lam) (hL : lam ≤ L) (hn : ‖n‖ = 1) (μ : Fin 4) :
+    Integrable (loopH γ lam L n μ) := by
+  obtain ⟨C, hC, hN⟩ := exists_numPair_le γ n μ
+  obtain ⟨K, hK, hph⟩ := exists_norm_photonReg_le hl hL
+  refine ((integrable_loopWeight hn).const_mul (2 * K * C)).mono' ?_ ?_
+  · refine AEStronglyMeasurable.smul ((measurable_photonReg lam L).mul
+      ((measurable_shiftDen _ _).mul (measurable_shiftDen _ _)).inv).aestronglyMeasurable ?_
+    exact ((QuadPoly.continuous_eval _).comp (by fun_prop)).aestronglyMeasurable
+  · filter_upwards [Measure.ae_ne volume (0 : E4)] with k hk
+    have h1 := hN 1 0 k
+    rw [abs_one, abs_zero, add_zero, one_mul] at h1
+    have h2 := norm_photonReg_mul_le (n := n) hK (hph k) h1 hk
+    rwa [loopH, norm_smul, norm_mul, norm_inv, norm_mul, mul_inv]
+
+private lemma integrable_coefH (hl : 0 < lam) : Integrable (coefH lam) (volume.restrict unitSq) := by
+  refine ContinuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc) ?_
+  unfold coefH
+  refine continuousOn_const.mul (ContinuousOn.div (by fun_prop) (by unfold Lam0Sq; fun_prop)
+    fun p hp => (Lam0Sq_pos one_pos hl hp.1).ne')
+
+lemma integrable_termH (hl : 0 < lam) (hL : lam ≤ L) (hn : ‖n‖ = 1) (μ : Fin 4) :
+    Integrable (fun x : E4 × ℝ × ℝ => termH γ lam L n x μ)
+      (volume.prod (volume.restrict unitSq)) := by
+  have h := ((integrable_coefH hl).ofReal (𝕜 := ℂ)).smul_prod (integrable_loopH (γ := γ) hl hL hn μ)
+  exact h.swap
+
+private lemma integral_coefH (hl : 0 < lam) :
+    ∫ p in unitSq, coefH lam p = -2 * infraC lam := by
+  rw [← integral_unitSq (integrable_coefH hl)]
+  simp only [coefH, intervalIntegral.integral_const, sub_zero, one_smul]
+  rw [intervalIntegral.integral_const_mul, infraC]
+
+private lemma isMagneticMoment_loopH [CompleteSpace A] (h : EuclideanGamma γ) (hl : 0 < lam) :
+    IsMagneticMoment γ (fun L n μ => ∫ k : E4, loopH γ lam L n μ k)
+      ((-2 * (Real.pi ^ 2 * outerInt lam) : ℝ) : ℂ) := by
+  set Ψ₀ : E4 → ℝ × ℝ → ℂ := fun n q => ((Real.pi ^ 2 * (q.1 * (2 * q.1 * (1 - q.1))
+    * (outerDelta n restVec 0 (lam ^ 2) q.1 q.2)⁻¹) : ℝ) : ℂ)
+  have hΔm : ∀ (n : E4) (s : ℝ), Measurable fun q : ℝ × ℝ => outerDelta n restVec 0 s q.1 q.2 :=
+    fun n s => by simp only [outerDelta, outerN]; fun_prop
+  have hq : ∀ᵐ q ∂(volume.restrict unitSq : Measure (ℝ × ℝ)), q ∈ openSq := ae_mem_unitSq
+  set m := min 1 (lam ^ 2) / 2
+  have hm : 0 < m := by have : 0 < lam ^ 2 := by positivity
+                        have := lt_min one_pos this
+                        positivity
+  have hlow : ∀ n ∈ nearRest, ∀ L, lam ≤ L → ∀ q ∈ openSq,
+      (outerDelta n restVec 0 (L ^ 2) q.1 q.2)⁻¹ ≤ m⁻¹ ∧
+        0 ≤ (outerDelta n restVec 0 (L ^ 2) q.1 q.2)⁻¹ := fun n hn L hL q hq => by
+    have hL2 : lam ^ 2 ≤ L ^ 2 := by gcongr
+    have h1 := outerDelta_ge (s := L ^ 2) hn le_rfl (by have := hl.trans_le hL; positivity)
+      ⟨hq.1.1.le, hq.1.2.le⟩ ⟨hq.2.1.le, hq.2.2.le⟩
+    have h2 : m ≤ outerDelta n restVec 0 (L ^ 2) q.1 q.2 := le_trans (by
+      simp only [m]; gcongr) h1
+    exact ⟨inv_anti₀ hm h2, inv_nonneg.2 (hm.le.trans h2)⟩
+  have hmain := IsMagneticMoment.of_integral (γ := γ) h (κ := volume.restrict unitSq)
+    (V := fun L n μ => ∫ k : E4, loopH γ lam L n μ k) (L₀ := lam)
+    (Ψ := fun L n q => ((Real.pi ^ 2 * (q.1 * (2 * q.1 * (1 - q.1))
+      * invDelta n restVec 0 lam L q.1 q.2) : ℝ) : ℂ)) (Ψ₀ := Ψ₀)
+    (b := fun _ => Real.pi ^ 2 * (2 * (2 * m⁻¹))) ?_ ?_ (integrable_const _) ?_ ?_ ?_
+  · refine hmain.congr_value ?_
+    have e : ∫ q in unitSq, Ψ₀ restVec q = ((Real.pi ^ 2 * outerInt lam : ℝ) : ℂ) := by
+      rw [integral_complex_ofReal, integral_const_mul]
+      congr 2
+      have hc : ∀ q ∈ unitSq, outerDelta restVec restVec 0 (lam ^ 2) q.1 q.2
+          = q.1 ^ 2 + lam ^ 2 * (1 - q.1) := fun q _ => by
+        have h1 := norm_outerN_restVec_sq 1 q.1 q.2
+        rw [one_smul] at h1
+        rw [outerDelta, h1]; ring
+      have hne : ∀ q ∈ unitSq, q.1 ^ 2 + lam ^ 2 * (1 - q.1) ≠ 0 := fun q hq => by
+        have := Lam0Sq_pos one_pos hl hq.1
+        rw [Lam0Sq] at this; linarith
+      have hi : IntegrableOn (fun q : ℝ × ℝ => 2 * (1 - q.1) * (q.1 ^ 2
+          / (q.1 ^ 2 + lam ^ 2 * (1 - q.1)))) unitSq :=
+        ContinuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
+          (ContinuousOn.mul (by fun_prop) (ContinuousOn.div (by fun_prop) (by fun_prop) hne))
+      have e2 := integral_unitSq hi
+      simp only [intervalIntegral.integral_const, sub_zero, one_smul] at e2
+      rw [outerInt, e2]
+      refine setIntegral_congr_fun (measurableSet_Icc.prod measurableSet_Icc) fun q hq => ?_
+      simp only [hc q hq]; ring
+    rw [e]; push_cast; ring
+  · intro n hn L hL
+    have hg : Continuous fun q : ℝ × ℝ => ((2 * q.1 * (1 - q.1) : ℝ) : ℂ) := by fun_prop
+    have h0 := hasMagneticPart_outer_zero (γ := γ) hn hl hL (Num := numPair γ n 1 0) hg
+      (fun q _ => by
+        have h1 := hasMagneticPart_numPair h hn.1 1 0 1 q.1 q.2
+        rw [one_smul] at h1
+        refine h1.congr ?_
+        congr 1; ring)
+      (by simpa using trace_numPair h n 1 0)
+    refine h0.congr ?_
+    rw [← integral_const_mul]
+    refine integral_congr_ae (ae_of_all _ fun q => ?_)
+    push_cast; ring
+  · intro L n
+    refine Measurable.aestronglyMeasurable ?_
+    have h1 := hΔm n (lam ^ 2); have h2 := hΔm n (L ^ 2)
+    unfold invDelta; fun_prop
+  · intro n hn L hL
+    filter_upwards [hq] with q hq
+    obtain ⟨a1, a2⟩ := hlow n hn lam le_rfl q hq
+    obtain ⟨b1, b2⟩ := hlow n hn L hL q hq
+    have hU := hq.1.1; have hU1 : 0 < 1 - q.1 := by linarith [hq.1.2]
+    rw [Complex.norm_real, norm_mul, Real.norm_of_nonneg (by positivity)]
+    have h3 : ‖q.1 * (2 * q.1 * (1 - q.1))‖ ≤ 2 := by
+      rw [Real.norm_of_nonneg (by positivity)]
+      nlinarith [hq.1.2, mul_pos hU hU1]
+    have h4 : ‖invDelta n restVec 0 lam L q.1 q.2‖ ≤ 2 * m⁻¹ := by
+      rw [invDelta, Real.norm_eq_abs, abs_le]; constructor <;> linarith
+    rw [norm_mul]
+    gcongr
+  · intro n hn
+    filter_upwards [hq] with q hq
+    refine (continuous_ofReal.tendsto _).comp (Tendsto.const_mul _ (Tendsto.const_mul _ ?_))
+    have := (tendsto_inv_atTop_zero.comp (tendsto_outerDelta_atTop (N₁ := n) (N₂ := restVec)
+      (M := 0) (v := q.2) hq.1.2)).const_sub (outerDelta n restVec 0 (lam ^ 2) q.1 q.2)⁻¹
+    rwa [sub_zero] at this
+  · filter_upwards [hq] with q hq
+    obtain ⟨-, -⟩ := hlow restVec restVec_mem_nearRest lam le_rfl q hq
+    have hc : Continuous fun n : E4 => outerDelta n restVec 0 (lam ^ 2) q.1 q.2 := by
+      simp only [outerDelta, outerN]; fun_prop
+    have h1 := outerDelta_ge (s := lam ^ 2) restVec_mem_nearRest le_rfl (by positivity)
+      ⟨hq.1.1.le, hq.1.2.le⟩ ⟨hq.2.1.le, hq.2.2.le⟩
+    refine (continuous_ofReal.tendsto _).comp (Tendsto.const_mul _ (Tendsto.const_mul _ ?_))
+    exact ((hc.tendsto restVec).inv₀ (hm.trans_le h1).ne').mono_left nhdsWithin_le_nhds
+
+/-- **The renormalization term.** -/
+theorem isMagneticMoment_termH [CompleteSpace A] (h : EuclideanGamma γ) (hl : 0 < lam) :
+    IsMagneticMoment γ (fun L n μ => ∫ k : E4, ∫ p, termH γ lam L n (k, p) μ
+      ∂(volume.restrict unitSq)) ((4 * Real.pi ^ 2 * (infraC lam * outerInt lam) : ℝ) : ℂ) := by
+  have h1 := (isMagneticMoment_loopH h hl).smul ((-2 * infraC lam : ℝ) : ℂ)
+  have e : (fun L n μ => ∫ k : E4, ∫ p, termH γ lam L n (k, p) μ ∂(volume.restrict unitSq))
+      = ((-2 * infraC lam : ℝ) : ℂ) • fun L n μ => ∫ k : E4, loopH γ lam L n μ k := by
+    funext L n μ
+    have e1 : ∀ k : E4, ∫ p, termH γ lam L n (k, p) μ ∂(volume.restrict unitSq)
+        = ((-2 * infraC lam : ℝ) : ℂ) • loopH γ lam L n μ k := fun k => by
+      have : ∀ p, termH γ lam L n (k, p) μ = ((coefH lam p : ℝ) : ℂ) • loopH γ lam L n μ k :=
+        fun p => rfl
+      simp only [this]
+      rw [integral_smul_const, integral_complex_ofReal, integral_coefH hl]
+    simp only [e1]
+    rw [integral_smul]; rfl
+  rw [e]
+  refine h1.congr_value ?_
+  push_cast; ring
 
 end KarplusKroll
