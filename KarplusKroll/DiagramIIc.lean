@@ -20,9 +20,7 @@ the integrand of (42) with the corrected sign in (31).
 The incoming electron is at rest, `p₂ = mom κ 0 = (𝟎, iκ)`; `p₁` is arbitrary. The outer integral
 over `k` is not done: it still diverges at large `k` in the term proportional to `γ_μ`.
 
-The prefactor of (42) is not part of the statements. The factor `-e/ħc` of the external vertex, the
-factor `iα/4π³` of the outer photon as in (27), and `-α/2π` from (32) give `ieα²/(8π⁴ħc)` for one
-graph, as in (41). Equation (42) has twice that, because it also counts the mirror image of IIc.
+The prefactor of (42) is not part of the statements here; it is proved in `KarplusKroll.Prefactor`.
 
 ## Main statements
 
