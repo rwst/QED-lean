@@ -62,7 +62,7 @@ lemma LamSq_eq (k : E4) (u v : ℝ) : LamSq 1 lam u v (mom 1 (-k)) (mom 1 0)
   rw [LamSq, h3, h4, mom_neg, ofReal_one, one_pow, h1, h2, Lam0Sq]
   push_cast; ring
 
-private lemma LamSq_re_pos (hl : 0 < lam) (k : E4) {u v : ℝ} (hu : u ∈ Icc (0:ℝ) 1)
+lemma LamSq_re_pos (hl : 0 < lam) (k : E4) {u v : ℝ} (hu : u ∈ Icc (0:ℝ) 1)
     (hv : v ∈ Icc (0:ℝ) 1) : 0 < (LamSq 1 lam u v (mom 1 (-k)) (mom 1 0)).re :=
   (Lam0Sq_pos one_pos hl hu).trans_le (Lam0Sq_le_re_LamSq hu hv _ _)
 
@@ -112,6 +112,21 @@ private lemma integral_logPart (hl : 0 < lam) (k : E4) {u : ℝ} (hu : u ∈ Icc
     rw [LamSq_eq]; push_cast; ring
   rw [e]; simp
 
+/-- The bracket of (42) with the logarithm. -/
+lemma bracket_eq (hl : 0 < lam) (k : E4) {p : ℝ × ℝ} (hp : p ∈ unitSq) (ν : Fin 4) :
+    bracket γ (-1) 1 lam (-k) 0 ν p.1 p.2
+      = (LamSq 1 lam p.1 p.2 (mom 1 (-k)) (mom 1 0))⁻¹
+          • K31 γ (-1) 1 p.1 p.2 (extMom restVec - fun i => (k i : ℂ)) (extMom restVec) ν
+        + ((log (LamSq 1 lam p.1 p.2 (mom 1 (-k)) (mom 1 0)) - log (Lam0Sq 1 lam p.1))
+          - (LamSq 1 lam p.1 p.2 (mom 1 (-k)) (mom 1 0) - Lam0Sq 1 lam p.1)
+            * (2 * (1 - p.1 - p.1 ^ 2 / 2)
+              / (LamSq 1 lam p.1 p.2 (mom 1 (-k)) (mom 1 0) * Lam0Sq 1 lam p.1))) • γ ν := by
+  have hΛ := LamSq_re_pos hl k hp.1 hp.2
+  have hΛ₀ : 0 < ((Lam0Sq 1 lam p.1 : ℝ) : ℂ).re := by
+    rw [ofReal_re]; exact Lam0Sq_pos one_pos hl hp.1
+  rw [bracket, mul_sub, integral_segment_inv hΛ₀ hΛ, ← mom_neg, extMom_restVec]
+  simp only [ofReal_one, one_pow, mul_one]
+
 /-- The bracket of (42) on the mass shell. -/
 private lemma bracket_mul_shellProj (h : EuclideanGamma γ) (hl : 0 < lam) (k : E4) {p : ℝ × ℝ}
     (hp : p ∈ unitSq) (ν : Fin 4) :
@@ -124,19 +139,10 @@ private lemma bracket_mul_shellProj (h : EuclideanGamma γ) (hl : 0 < lam) (k : 
     rw [ofReal_re]; exact Lam0Sq_pos one_pos hl hp.1
   have hn1 : LamSq 1 lam p.1 p.2 (mom 1 (-k)) (mom 1 0) ≠ 0 := fun h0 => by simp [h0] at hΛ
   have hn2 : ((Lam0Sq 1 lam p.1 : ℝ) : ℂ) ≠ 0 := fun h0 => by simp [h0] at hΛ₀
-  have e1 := integral_segment_inv hΛ₀ hΛ
   have hK := K31_mul_spinor (γ := γ) (κ := 1) (u := p.1) (v := p.2) (p₂ := extMom restVec)
     (k := fun i => (k i : ℂ)) (by rw [one_pow]; exact dot_extMom norm_restVec)
     (dirac_mul_shellProj h norm_restVec) ν
-  have e4 : bracket γ (-1) 1 lam (-k) 0 ν p.1 p.2
-      = (LamSq 1 lam p.1 p.2 (mom 1 (-k)) (mom 1 0))⁻¹
-          • K31 γ (-1) 1 p.1 p.2 (extMom restVec - fun i => (k i : ℂ)) (extMom restVec) ν
-        + ((log (LamSq 1 lam p.1 p.2 (mom 1 (-k)) (mom 1 0)) - log (Lam0Sq 1 lam p.1))
-          - (LamSq 1 lam p.1 p.2 (mom 1 (-k)) (mom 1 0) - Lam0Sq 1 lam p.1)
-            * (2 * (1 - p.1 - p.1 ^ 2 / 2)
-              / (LamSq 1 lam p.1 p.2 (mom 1 (-k)) (mom 1 0) * Lam0Sq 1 lam p.1))) • γ ν := by
-    rw [bracket, mul_sub, e1, ← mom_neg, extMom_restVec]
-    simp only [ofReal_one, one_pow, mul_one]
+  have e4 := bracket_eq (γ := γ) hl k hp ν
   have e3 : dLam k p.1 p.2 = p.1 ^ 2 * (1 - 2 * p.2) * dot (fun i => (k i : ℂ)) (fun i => (k i : ℂ))
       + p.1 * (1 - p.1) * (dot (extMom restVec - fun i => (k i : ℂ))
         (extMom restVec - fun i => (k i : ℂ)) + 1) := by
