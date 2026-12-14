@@ -6,6 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import KarplusKroll.DiracMatrices
+public import KarplusKroll.DiracMoment
 public import KarplusKroll.PositionIId
 public import KarplusKroll.PositionSpace
 public import KarplusKroll.Prefactor

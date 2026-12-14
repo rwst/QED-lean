@@ -78,10 +78,11 @@ The theorems whose names end in `_dirac` are for the usual 4 × 4 Dirac matrices
 first proved for any four matrices, or elements of an algebra, with
 $\gamma_\mu\gamma_\nu+\gamma_\nu\gamma_\mu=2\delta_{\mu\nu}$.
 
-There is no `sorry`, and the proofs use only the three standard axioms of Lean. The statements on (42)
-and (43) are collected, with all definitions they use and without the proofs, in
-[one file](comparator/ChallengeKarplusKroll.lean). `lake comparator` checks that this repository proves
-exactly these statements; see [COMPARATOR.md](COMPARATOR.md).
+There is no `sorry`, and the proofs use only the three standard axioms of Lean. The main statements,
+from the Feynman rules to the magnetic moments, are collected in
+[one file](comparator/ChallengeKarplusKroll.lean), with all definitions they use and without the proofs.
+`lake comparator` checks that this repository proves exactly these statements;
+see [COMPARATOR.md](COMPARATOR.md).
 
 ## Conventions and limits
 

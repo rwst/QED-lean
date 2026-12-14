@@ -4,7 +4,7 @@ Released under CC0 1.0 Universal (public-domain dedication).
 See https://creativecommons.org/publicdomain/zero/1.0/
 -->
 
-# Checking (42) and (43) with `lake comparator`
+# Checking the results with `lake comparator`
 
 To know what is proved here, you do not have to read the proofs, and you do not have to trust them. The
 file [`comparator/ChallengeKarplusKroll.lean`](comparator/ChallengeKarplusKroll.lean) contains the
@@ -30,12 +30,14 @@ The list is in [`comparator/theorems.txt`](comparator/theorems.txt).
 | The sum of the four graphs, for any constant subtracted from the vertex | `tendsto_subtracted_sum` |
 | How IIc depends on this constant, and that IIc + IId does not | `subtractedIIc_eq_sub`, `subtractedIIc_add_subtractedIId`, `subtractedIIcMirror_add_subtractedIIdMirror` |
 | Each renormalization condition holds for exactly one constant | `charge_condition_iff`, `mass_condition_iff` |
+| (42) and (43), integrated over $k$, are $(\alpha/\pi)^2$ times the vertices `vertexIIc` and `vertexIId`, in units of the vertex of lowest order | `prefactor42_smul_integral`, `prefactor43_smul_integral` |
+| A vertex has at most one magnetic moment $F_2(0)$ | `isMagneticMoment_unique_dirac` |
+| The magnetic moments of IIc and IId in closed form, with their infrared terms | `magneticMoment_IIc_dirac`, `magneticMoment_IId_dirac` |
+| The infrared terms cancel in IIc + IId, and the sum in closed form | `magneticMoment_IIc_add_IId_dirac` |
 | (42) with (31) as printed is not diagram IIc | `not_tendsto_diagramReg_printed_dirac` |
 | The constant in front, from the rules in position space | `positionIIc_eq`, `positionIIcMirror_eq`, `positionIId_eq`, `positionIIdMirror_eq`, `momentumFactor_eq` |
 | The factors are in the order of the position-space diagrams | `electronLine_mul_vertexIntegrand`, `electronLine_mul_selfIntegrand` |
 | Properties of the Dirac matrices and of reading backwards | `euclideanGamma_diracGamma`, `reversal_diracGamma` |
-
-The magnetic moments in closed form are proved in this repository, but they are not in the challenge.
 
 ## Hypotheses and choices
 
@@ -55,14 +57,32 @@ Other choices are part of the definitions. They are stated in the docstrings of 
 
 - The momenta are Euclidean. The rotation $d^4l=i\,d^4l_E$ is the factor `I` in `vertexLoop` and
   `selfEnergyLoop`; it is the $i$ in the prefactors of (42) and (43). The momentum $k$ is also
-  Euclidean. Its factor $d^4k=i\,d^4k_E$ does not appear, because the integral over $k$ is not part of
-  these statements.
+  Euclidean. Its factor $d^4k=i\,d^4k_E$ is the `I` in front of the integrals in
+  `prefactor42_smul_integral` and `prefactor43_smul_integral`.
 - Feynman gauge, a photon mass $\lambda$, and a Pauli–Villars regulator $M$ for the inner photon
   (`photonReg`).
-- One electron is at rest, and the momentum $k$ of the outer photon is fixed.
+- One electron is at rest. In the theorems on (42) and (43) the momentum $k$ of the outer photon is fixed.
 - The constant in front is `momentumFactor`, the product of the factors of the Feynman rules. The
   theorems `position…_eq` derive it for functions with a Fourier inversion formula. For the Feynman
   propagators themselves the position integrals are only formal.
+
+- For the magnetic moments, $\kappa=1$, the outer photon has a regulator $L$, and $F_2(0)$ is defined by
+  `IsMagneticMoment`: first $L\to\infty$, then zero momentum transfer. The finite part of IIc and of IId
+  is what remains after $\mp\frac12\ln\lambda^2$ is taken away, for $\lambda\to0$.
+
+## Steps between the theorems
+
+The theorems follow each other from the Feynman rules to the closed forms, with two steps that are not
+proved:
+
+- **The limit $M\to\infty$ and the integral over $k$.** (42) and (43) are the limits of the diagrams at each
+  fixed $k$. The magnetic moments are computed from the integrals of these limits over $k$, as Karplus and Kroll do.
+  That the limit of the integrals is the integral of the limits is not proved.
+- **The position space.** See `momentumFactor` above.
+
+The magnetic moments are defined with integrals over $k$, and in Lean an integral that does not
+converge has the value $0$. The convergence for IIc is proved in `integrable_vertexIIc`, which is not in
+the challenge.
 
 ## Running it
 
@@ -104,4 +124,5 @@ contains two definitions that no statement uses (`innerLoop` and `selfLoop`).
 These changes of the challenge were tried, and the comparator rejects them:
 
 - the printed sign of (31) in `tendsto_subtractedIIc`;
-- the opposite sign of the subtracted constant `Z` in the definition `subtractedIId`.
+- the opposite sign of the subtracted constant `Z` in the definition `subtractedIId`;
+- $-8/3$ in place of $-7/3$ in `magneticMoment_IIc_add_IId_dirac`.

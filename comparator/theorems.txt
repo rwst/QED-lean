@@ -11,6 +11,14 @@ KarplusKroll.subtractedIIcMirror_add_subtractedIIdMirror
 # each renormalization condition holds for exactly one number
 KarplusKroll.charge_condition_iff
 KarplusKroll.mass_condition_iff
+# from (42) and (43) to the vertices, in units of (alpha/pi)^2 times the vertex of lowest order
+KarplusKroll.prefactor42_smul_integral
+KarplusKroll.prefactor43_smul_integral
+# the magnetic moments in closed form, and the cancellation of the infrared terms
+KarplusKroll.isMagneticMoment_unique_dirac
+KarplusKroll.magneticMoment_IIc_dirac
+KarplusKroll.magneticMoment_IId_dirac
+KarplusKroll.magneticMoment_IIc_add_IId_dirac
 # (42) with (31) as printed is not diagram IIc
 KarplusKroll.not_tendsto_diagramReg_printed_dirac
 # the constant and the order of the factors, from the rules in position space
