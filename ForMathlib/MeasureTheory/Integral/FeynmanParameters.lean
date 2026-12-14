@@ -23,6 +23,8 @@ combination of them vanishes.
 ## Main statements
 
 * `Complex.integral_inv_sq_segment`: `∫ v in 0..1, (v a + (1-v) b)⁻² = (a b)⁻¹`.
+* `Complex.integral_inv_pow_three_segment`:
+  `∫ u in 0..1, 2 (1-u) (u a + (1-u) c)⁻³ = (a c²)⁻¹`.
 * `Complex.integral_inv_pow_four_segment`:
   `∫ u in 0..1, 6 u (1-u) (u a + (1-u) c)⁻⁴ = (a² c²)⁻¹`.
 * `Complex.setIntegral_feynman`: the integral of `6 u (1-u) (u v a + u (1-v) b + (1-u) c)⁻⁴` over
@@ -118,6 +120,29 @@ theorem integral_inv_pow_four_segment (ha : 0 < a.re) (hc : 0 < c.re) :
   · refine ContinuousOn.intervalIntegrable ?_
     rw [uIcc_of_le zero_le_one]
     exact ContinuousOn.mul (by fun_prop) (continuousOn_segment_inv ha hc 4)
+
+/-- Feynman's trick for the product `a c²`. -/
+theorem integral_inv_pow_three_segment (ha : 0 < a.re) (hc : 0 < c.re) :
+    ∫ u in (0:ℝ)..1, 2 * (1 - u) * ((u * a + (1 - u) * c : ℂ) ^ 3)⁻¹ = (a * c ^ 2)⁻¹ := by
+  have ha' := ne_zero_of_re_pos ha
+  have hc' := ne_zero_of_re_pos hc
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun u : ℝ => (2 * (u / (u * a + (1 - u) * c) : ℂ)
+      - a * (u / (u * a + (1 - u) * c) : ℂ) ^ 2) / c ^ 2)]
+  · simp; field_simp; ring
+  · intro u hu
+    rw [uIcc_of_le zero_le_one] at hu
+    have h := ne_zero_of_re_pos (segment_re_pos ha hc hu)
+    have hd := hasDerivAt_ratio (a := a) h
+    refine (((hd.const_mul 2).sub ((hd.pow 2).const_mul a)).div_const (c ^ 2)).congr_deriv ?_
+    have h1 : (1 - u : ℂ) = (u * a + (1 - u) * c - u * a) / c := by field_simp; ring
+    generalize (u * a + (1 - u) * c : ℂ) = e at h h1 ⊢
+    rw [h1]
+    push_cast
+    field_simp
+  · refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le zero_le_one]
+    exact ContinuousOn.mul (by fun_prop) (continuousOn_segment_inv ha hc 3)
 
 /-- The integrand of Feynman's trick is continuous on the unit square. -/
 lemma continuousOn_feynman (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) :

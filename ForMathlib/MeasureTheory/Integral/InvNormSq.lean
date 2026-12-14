@@ -21,6 +21,8 @@ functions with different poles.
 
 * `EuclideanSpace.integrable_inv_norm_sub_sq_mul`: `‖x - a‖⁻² ‖x - b‖⁻² (1 + ‖x‖²)⁻¹` is integrable
   over `ℝ⁴` for `a ≠ b`.
+* `EuclideanSpace.integrable_inv_norm_sub_sq_mul_one_add_norm`: one pole, with the damping
+  `(1 + ‖x‖) (1 + ‖x‖²)⁻²`.
 * `EuclideanSpace.integrable_inv_norm_sub_pow_four_add_sq`: for `a = b` the product `‖x - a‖⁻⁴` is
   not locally integrable, but `(‖x - a‖⁴ + c² (x_i - a_i)²)⁻¹ (1 + ‖x‖²)⁻¹` is integrable.
 -/
@@ -106,6 +108,42 @@ theorem integrable_inv_norm_sub_sq_mul {a b : EuclideanSpace ℝ (Fin 4)} (hab :
     _ ≤ (‖x - a‖ ^ 2 * ‖x - b‖ ^ 2)⁻¹ * ((1 + ‖x‖ ^ 2) ^ 2)⁻¹
           * (K * (‖x - a‖ ^ 2 + ‖x - b‖ ^ 2)) := by gcongr; exact h x
     _ = _ := by field_simp; ring
+
+/-- The inverse square is integrable over `ℝ⁴` if it is damped like `‖x‖⁻³` at infinity. -/
+theorem integrable_inv_norm_sub_sq_mul_one_add_norm (a : EuclideanSpace ℝ (Fin 4)) :
+    Integrable fun x : EuclideanSpace ℝ (Fin 4) =>
+      (‖x - a‖ ^ 2)⁻¹ * ((1 + ‖x‖) * ((1 + ‖x‖ ^ 2) ^ 2)⁻¹) := by
+  have h0 : Integrable fun x : EuclideanSpace ℝ (Fin 4) =>
+      (‖x‖ ^ 2)⁻¹ * ((1 + ‖x‖) * ((1 + ‖x‖ ^ 2) ^ 2)⁻¹) := by
+    refine (integrable_fun_norm_addHaar volume
+      (f := fun r : ℝ => (r ^ 2)⁻¹ * ((1 + r) * ((1 + r ^ 2) ^ 2)⁻¹))).2 ?_
+    refine Integrable.mono' ((integrable_inv_one_add_sq.const_mul 2).integrableOn)
+      (Measurable.aestronglyMeasurable (by fun_prop)) ?_
+    refine (ae_restrict_iff' measurableSet_Ioi).2 (ae_of_all _ fun r hr => ?_)
+    have hr' : (0:ℝ) < r := hr
+    rw [finrank_euclideanSpace_fin, Real.norm_of_nonneg (by simp only [smul_eq_mul]; positivity),
+      smul_eq_mul]
+    have e : r ^ (4 - 1) * ((r ^ 2)⁻¹ * ((1 + r) * ((1 + r ^ 2) ^ 2)⁻¹))
+        = r * (1 + r) / (1 + r ^ 2) * (1 + r ^ 2)⁻¹ := by norm_num; field_simp
+    rw [e]
+    gcongr
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith [sq_nonneg (r - 1)]
+  set K := 2 + 2 * ‖a‖ ^ 2
+  refine ((h0.comp_sub_right a).const_mul ((1 + ‖a‖) * K ^ 2)).mono'
+    (Measurable.aestronglyMeasurable (by fun_prop)) (ae_of_all _ fun x => ?_)
+  have h := one_add_norm_sub_sq_le x a
+  have h' : ((1 + ‖x‖ ^ 2) ^ 2)⁻¹ ≤ K ^ 2 * ((1 + ‖x - a‖ ^ 2) ^ 2)⁻¹ := by
+    rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity), ← mul_pow,
+      mul_comm (1 + ‖x‖ ^ 2)]
+    gcongr
+  have h2 : 1 + ‖x‖ ≤ (1 + ‖a‖) * (1 + ‖x - a‖) := by
+    have : ‖x‖ ≤ ‖x - a‖ + ‖a‖ := by simpa using norm_add_le (x - a) a
+    nlinarith [mul_nonneg (norm_nonneg a) (norm_nonneg (x - a))]
+  rw [Real.norm_of_nonneg (by positivity)]
+  calc _ ≤ (‖x - a‖ ^ 2)⁻¹ * ((1 + ‖a‖) * (1 + ‖x - a‖)
+        * (K ^ 2 * ((1 + ‖x - a‖ ^ 2) ^ 2)⁻¹)) := by gcongr
+    _ = _ := by ring
 
 /-! ## Coinciding poles -/
 

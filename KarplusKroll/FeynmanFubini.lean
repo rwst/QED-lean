@@ -51,7 +51,7 @@ lemma isCompact_paramBox (lam M : ℝ) : IsCompact (paramBox lam M) :=
 
 variable {lam M : ℝ} {x y : ℂ} {n : ℝ}
 
-private lemma photon_pos (hl : 0 < lam) (hn : 0 ≤ n) {s : ℝ} (hs : s ∈ Icc (lam ^ 2) (M ^ 2)) :
+lemma photon_pos (hl : 0 < lam) (hn : 0 ≤ n) {s : ℝ} (hs : s ∈ Icc (lam ^ 2) (M ^ 2)) :
     0 < n + s := by have := hs.1; have : 0 < lam ^ 2 := by positivity
                     linarith
 
@@ -142,7 +142,7 @@ private lemma measurable_paramKernel (h₁ : Continuous d₁) (h₂ : Continuous
   have := h₁.measurable; have := h₂.measurable
   unfold paramKernel feynmanDenom; fun_prop
 
-private lemma photon_diff_le (hl : 0 < lam) (hM : lam ≤ M) : ∃ K, ∀ n : ℝ, 0 ≤ n →
+lemma photon_diff_le (hl : 0 < lam) (hM : lam ≤ M) : ∃ K, ∀ n : ℝ, 0 ≤ n →
     0 ≤ (n + lam ^ 2)⁻¹ - (n + M ^ 2)⁻¹ ∧
       (1 + n) * ((n + lam ^ 2)⁻¹ - (n + M ^ 2)⁻¹) ≤ K * (1 + n)⁻¹ := by
   set m := min 1 (lam ^ 2)

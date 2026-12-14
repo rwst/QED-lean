@@ -66,7 +66,7 @@ lemma integral_segment_inv {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) :
       (ContinuousOn.inv₀ (by fun_prop) fun z hz => ne_zero_of_re_pos (hpos z hz)))
 
 /-- The logarithms of two numbers are close if the real parts are large. -/
-private lemma norm_log_sub_log_le {r : ℝ} {y : ℂ} (hr : 0 < r) (hy : r ≤ y.re) :
+lemma norm_log_sub_log_le {r : ℝ} {y : ℂ} (hr : 0 < r) (hy : r ≤ y.re) :
     ‖log y - log r‖ ≤ ‖y - r‖ * r⁻¹ := by
   rw [← integral_segment_inv (by simpa using hr) (hr.trans_le hy), norm_mul]
   gcongr
@@ -129,7 +129,7 @@ private lemma continuous_K31 (γ : Fin 4 → A) (s κ : ℂ) (p q : Fin 4 → �
     Continuous fun w : ℝ × ℝ => K31 γ s κ w.1 w.2 p q μ := by
   unfold K31 offShell; fun_prop
 
-private lemma continuous_Lam0Sq (κ lam : ℝ) : Continuous (Lam0Sq κ lam) := by
+lemma continuous_Lam0Sq (κ lam : ℝ) : Continuous (Lam0Sq κ lam) := by
   unfold Lam0Sq; fun_prop
 
 private lemma continuousOn_rem (hκ : 0 < κ) (hM : 0 < M) (a b : E4) (μ : Fin 4) :
@@ -196,7 +196,8 @@ private lemma exists_norm_rem_le (hκ : 0 < κ) (γ : Fin 4 → A) (a b : E4) (�
   rw [norm_smul]
   exact (mul_le_of_le_one_left (norm_nonneg _) nu).trans nr
 
-private lemma tendsto_Lam0Sq_inv (κ : ℝ) {u : ℝ} (hu : u < 1) :
+/-- `1/Λ₀²` vanishes for a large photon mass. -/
+lemma tendsto_Lam0Sq_inv (κ : ℝ) {u : ℝ} (hu : u < 1) :
     Tendsto (fun M => (Lam0Sq κ M u)⁻¹) atTop (𝓝 0) := by
   refine tendsto_inv_atTop_zero.comp ?_
   unfold Lam0Sq
@@ -238,7 +239,7 @@ private lemma tendsto_integral_rem (hκ : 0 < κ) (γ : Fin 4 → A) (a b : E4) 
 
 /-! ## The limit -/
 
-private lemma continuousOn_renormIntegrand (hκ : 0 < κ) (hl : 0 < lam) (hM : 0 < M) :
+lemma continuousOn_renormIntegrand (hκ : 0 < κ) (hl : 0 < lam) (hM : 0 < M) :
     ContinuousOn (renormIntegrand κ lam M) (Icc 0 1) := by
   have c := fun m => (continuous_Lam0Sq κ m).continuousOn (s := Icc (0:ℝ) 1)
   have h := fun (m : ℝ) (hm : 0 < m) (u : ℝ) (hu : u ∈ Icc (0:ℝ) 1) => (Lam0Sq_pos hκ hm hu).ne'
