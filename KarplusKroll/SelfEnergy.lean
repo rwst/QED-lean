@@ -313,7 +313,8 @@ theorem selfReg_mul_spinor (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < lam)
       = ∫ u in (0:ℝ)..1, selfRegBracket γ κ lam M (mom κ 0) u * ψ := by
     simp only [intervalIntegral.integral_of_le zero_le_one]
     exact (integral_mul_const_of_integrable hi.1).symm
-  rw [selfReg_eq h hκ hl hM, smul_mul_assoc, e2, intervalIntegral.integral_congr e, intervalIntegral.integral_smul_const,
+  rw [selfReg_eq h hκ hl hM, smul_mul_assoc, e2, intervalIntegral.integral_congr e,
+    intervalIntegral.integral_smul_const,
     intervalIntegral.integral_ofReal, smul_smul, selfMass]
   push_cast; rfl
 

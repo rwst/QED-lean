@@ -26,6 +26,7 @@ regulator.
 ## Main statements
 
 * `KarplusKroll.selfB_eq_renormB`: the two constants (24) are equal.
+* `KarplusKroll.selfReg_sub_eq_vertexReg`: the Ward identity between the two regularized loops.
 * `KarplusKroll.tendsto_selfReg_sub`: (22), the limit of the subtracted self-energy.
 * `KarplusKroll.tendsto_electronProp_selfReg`: the same between two propagators.
 * `KarplusKroll.tendsto_correctedProp`: (23), the corrected propagator.
@@ -334,6 +335,54 @@ private lemma dot_mom_ne_zero {a : E4} (ha : a ≠ 0) :
   rw [dot_mom]
   have e : (((‖a‖ ^ 2 : ℝ) : ℂ) + 2 * I * κ * a 3).re = ‖a‖ ^ 2 := by simp [-ofReal_pow]
   rw [e]; positivity
+
+/-- **The Ward identity** at finite momentum transfer and finite regulator: the difference of the
+self-energies at `p' = mom κ a` and `p'' = mom κ b` is `i (p' - p'')_μ` times the vertex. It shows
+that the signs and the factors in front of the two loops fit together. -/
+theorem selfReg_sub_eq_vertexReg (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < lam) (hM : lam ≤ M)
+    (a b : E4) :
+    selfReg γ κ lam M a - selfReg γ κ lam M b
+      = I • ∑ μ, ((a μ - b μ : ℝ) : ℂ) • vertexReg γ κ lam M a b μ := by
+  have hv : ∀ μ, Integrable fun l : E4 =>
+      ((a μ - b μ : ℝ) : ℂ) • vertexIntegrand γ κ lam M a b μ l :=
+    fun μ => (integrable_vertexIntegrand γ hκ hl hM a b μ).smul ((a μ - b μ : ℝ) : ℂ)
+  have key : ∀ᵐ l : E4, selfIntegrand γ κ lam M a l - selfIntegrand γ κ lam M b l
+      = I • ∑ μ, ((a μ - b μ : ℝ) : ℂ) • vertexIntegrand γ κ lam M a b μ l := by
+    filter_upwards [Measure.ae_ne volume a, Measure.ae_ne volume b] with l ha hb
+    have hp := dot_mom_ne_zero (κ := κ) (sub_ne_zero.2 ha.symm)
+    have hq := dot_mom_ne_zero (κ := κ) (sub_ne_zero.2 hb.symm)
+    set p := mom κ (a - l)
+    set q := mom κ (b - l)
+    have e1 : diracOp γ κ p - diracOp γ κ q = I • ∑ μ, ((a μ - b μ : ℝ) : ℂ) • γ μ := by
+      have : p - q = fun μ => ((a μ - b μ : ℝ) : ℂ) := by
+        funext i; simp only [p, q, mom, Pi.sub_apply, PiLp.sub_apply]; push_cast; ring
+      rw [diracOp, diracOp, add_sub_add_right_eq_sub, ← smul_sub, ← slash_sub, this, slash]
+    have e2 : electronProp γ κ p - electronProp γ κ q
+        = electronProp γ κ p * (diracOp γ κ p - diracOp γ κ q) * electronProp γ κ q := by
+      have h1 : electronProp γ κ p * diracOp γ κ p = -1 := by
+        rw [electronProp, smul_mul_assoc, electronNum_mul_diracOp h, smul_neg, smul_smul,
+          inv_mul_cancel₀ hp, one_smul]
+      have h2 : diracOp γ κ q * electronProp γ κ q = -1 := by
+        rw [electronProp, mul_smul_comm, diracOp_mul_electronNum h, smul_neg, smul_smul,
+          inv_mul_cancel₀ hq, one_smul]
+      rw [mul_sub, sub_mul, h1, mul_assoc _ (diracOp γ κ q), h2]
+      noncomm_ring
+    have e3 : ∀ ν, γ ν * electronProp γ κ p * γ ν - γ ν * electronProp γ κ q * γ ν
+        = I • ∑ μ, ((a μ - b μ : ℝ) : ℂ)
+          • (γ ν * electronProp γ κ p * γ μ * electronProp γ κ q * γ ν) := fun ν => by
+      rw [← sub_mul, ← mul_sub, e2, e1]
+      simp only [mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+    simp only [selfIntegrand, vertexIntegrand]
+    rw [← smul_sub, ← Finset.sum_sub_distrib, Finset.sum_congr rfl fun ν _ => e3 ν,
+      ← Finset.smul_sum, Finset.sum_comm, smul_comm]
+    congr 1
+    simp only [Finset.smul_sum]
+    exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => smul_comm _ _ _
+  rw [selfReg, selfReg, ← smul_sub, ← integral_sub (integrable_selfIntegrand γ κ hl hM a)
+    (integrable_selfIntegrand γ κ hl hM b), integral_congr_ae key, integral_smul,
+    integral_finsetSum _ fun μ _ => hv μ, smul_comm]
+  simp only [integral_smul, vertexReg, Finset.smul_sum]
+  exact Finset.sum_congr rfl fun μ _ => by module
 
 private lemma integral_selfBracket (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < lam) {a : E4}
     (ha : a ≠ 0) {u : ℝ} (hu : u ∈ Icc (0:ℝ) 1) :

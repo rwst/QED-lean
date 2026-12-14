@@ -30,6 +30,8 @@ constant does not depend on these functions.
 ## Main statements
 
 * `KarplusKroll.integral_fourierM`: Fourier inversion, the source of all factors `(2π)⁴`.
+* `KarplusKroll.integral_chain`: the position integrals for an electron line with five vertices and
+  two photon lines, which may connect the vertices in any way. It is also used for diagram IId.
 * `KarplusKroll.positionIIc_eq`: diagram IIc is `eα²/(π²ħc)` times an integral over momenta.
 * `KarplusKroll.positionIIcMirror_eq`: the same constant for the mirror image of IIc, in which the
   vertex next to the outgoing electron is corrected.
@@ -125,23 +127,34 @@ theorem integral_fourierM [CompleteSpace V] {f : E4 → V} (h : FourierPair f) (
   rw [hinv, finrank_euclideanSpace_fin, abs_of_pos (by positivity), ← Complex.coe_smul]
   push_cast; rfl
 
-private lemma mink_neg (p x : E4) : mink p (-x) = -mink p x := by
+/-- The product is odd in the position. -/
+lemma mink_neg (p x : E4) : mink p (-x) = -mink p x := by
   simp only [mink, PiLp.neg_apply]; ring
 
-private lemma mink_add (p x y : E4) : mink p (x + y) = mink p x + mink p y := by
+/-- The product is additive in the position. -/
+lemma mink_add (p x y : E4) : mink p (x + y) = mink p x + mink p y := by
   simp only [mink, PiLp.add_apply]; ring
 
-private lemma mink_sub (p x y : E4) : mink p (x - y) = mink p x - mink p y := by
+/-- The product of a momentum and a difference of positions. -/
+lemma mink_sub (p x y : E4) : mink p (x - y) = mink p x - mink p y := by
   simp only [mink, PiLp.sub_apply]; ring
 
-private lemma sub_mink (p q x : E4) : mink (p - q) x = mink p x - mink q x := by
+/-- The product of a difference of momenta and a position. -/
+lemma sub_mink (p q x : E4) : mink (p - q) x = mink p x - mink q x := by
   simp only [mink, PiLp.sub_apply]; ring
 
-private lemma waveIn_eq (f : E4 → V) (x : E4) : waveIn f x = fourierM f (-x) := by
+private lemma mink_smul (p x : E4) (c : ℝ) : mink p (c • x) = c * mink p x := by
+  simp only [mink, PiLp.smul_apply, smul_eq_mul]; ring
+
+private lemma smul_mink (p x : E4) (c : ℝ) : mink (c • p) x = c * mink p x := by
+  simp only [mink, PiLp.smul_apply, smul_eq_mul]; ring
+
+/-- The two Fourier integrals differ by a reflection. -/
+lemma waveIn_eq (f : E4 → V) (x : E4) : waveIn f x = fourierM f (-x) := by
   simp only [waveIn, fourierM, mink_neg, ofReal_neg, mul_neg, neg_neg]
 
 /-- The inversion formula for the opposite sign of the exponents. -/
-private lemma integral_waveIn [CompleteSpace V] {f : E4 → V} (h : FourierPair f) (q : E4) :
+lemma integral_waveIn [CompleteSpace V] {f : E4 → V} (h : FourierPair f) (q : E4) :
     ∫ x, exp (-(I * mink q x)) • waveIn f x = ((2 * Real.pi) ^ 4 : ℂ) • f q := by
   rw [← integral_fourierM h q, ← integral_neg_eq_self]
   refine integral_congr_ae (ae_of_all _ fun x => ?_)
@@ -149,7 +162,8 @@ private lemma integral_waveIn [CompleteSpace V] {f : E4 → V} (h : FourierPair 
 
 /-! ## Iterated integrals -/
 
-private lemma sFinite_two : SFinite (volume : Measure (E4 × E4)) :=
+/-- The volume of two copies of `ℝ⁴` is s-finite. -/
+lemma sFinite_two : SFinite (volume : Measure (E4 × E4)) :=
   inferInstanceAs (SFinite ((volume : Measure E4).prod (volume : Measure E4)))
 
 private lemma sFinite_four : SFinite (volume : Measure (E4 × E4 × E4 × E4)) :=
@@ -187,42 +201,51 @@ private lemma integral_five [NormedSpace ℝ V] {f : E4 × E4 × E4 × E4 × E4 
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
-private lemma integrable_phase {f : E4 → V} (hf : Integrable f) (c : E4 → ℝ)
+/-- A phase does not change integrability. -/
+lemma integrable_phase {f : E4 → V} (hf : Integrable f) (c : E4 → ℝ)
     (hc : Continuous c) : Integrable fun p => exp (I * c p) • f p := by
   refine hf.norm.mono' ((by fun_prop : Continuous fun p => exp (I * c p)).aestronglyMeasurable.smul
     hf.aestronglyMeasurable) (ae_of_all _ fun p => ?_)
   rw [norm_smul, mul_comm I, norm_exp_ofReal_mul_I, one_mul]
 
-private lemma continuous_mink_left (x : E4) : Continuous fun p => mink p x := by
+/-- The product is continuous in the momentum. -/
+lemma continuous_mink_left (x : E4) : Continuous fun p => mink p x := by
   unfold mink; fun_prop
 
 private lemma continuous_mink_right (p : E4) : Continuous (mink p) := by
   unfold mink; fun_prop
 
+/-- The difference of the positions at the two ends of a photon line. The photon passes over the
+`j`-th electron line if `c j = 1`, and not if `c j = 0`. -/
+@[expose] noncomputable def photonSpan (c : Fin 4 → ℝ) (y₁ y₂ y₃ y₄ : E4) : E4 :=
+  c 0 • y₁ + c 1 • y₂ + c 2 • y₃ + c 3 • y₄
+
 /-- The phase of the chain. The positions are `x₀` and the differences `y₁, …, y₄` along the
-electron line. -/
-private def phase (y : E4 × E4 × E4 × E4 × E4) (p : E4 × E4 × E4 × E4) : ℝ :=
+electron line, and `c₁`, `c₂` describe the two photon lines. -/
+private noncomputable def phase (c₁ c₂ : Fin 4 → ℝ) (y : E4 × E4 × E4 × E4 × E4)
+    (p : E4 × E4 × E4 × E4) : ℝ :=
   -mink p.1 (y.1 - y.2.1) + mink p.2.1 (y.1 + y.2.2.1 + y.2.2.2.1 + y.2.2.2.2)
-    - mink p.2.2.1 (y.2.1 + y.2.2.1 + y.2.2.2.1) - mink p.2.2.2 (y.2.2.2.1 + y.2.2.2.2)
+    - mink p.2.2.1 (photonSpan c₁ y.2.1 y.2.2.1 y.2.2.2.1 y.2.2.2.2)
+    - mink p.2.2.2 (photonSpan c₂ y.2.1 y.2.2.1 y.2.2.2.1 y.2.2.2.2)
 
 /-- The integrand of the chain in positions and momenta. -/
-private noncomputable def joint (a d₁ d₂ : E4 → ℂ) (φ' F₁ F₂ F₃ F₄ φ : E4 → A)
+private noncomputable def joint (c₁ c₂ : Fin 4 → ℝ) (a d₁ d₂ : E4 → ℂ) (φ' F₁ F₂ F₃ F₄ φ : E4 → A)
     (y : E4 × E4 × E4 × E4 × E4) (p : E4 × E4 × E4 × E4) : A :=
-  (exp (I * phase y p) * (a y.1 * d₁ p.2.2.1 * d₂ p.2.2.2))
+  (exp (I * phase c₁ c₂ y p) * (a y.1 * d₁ p.2.2.1 * d₂ p.2.2.2))
     • (φ' p.1 * F₁ y.2.1 * F₂ y.2.2.1 * F₃ y.2.2.2.1 * F₄ y.2.2.2.2 * φ p.2.1)
 
-variable {a d₁ d₂ : E4 → ℂ} {φ' F₁ F₂ F₃ F₄ φ : E4 → A}
+variable {c₁ c₂ : Fin 4 → ℝ} {a d₁ d₂ : E4 → ℂ} {φ' F₁ F₂ F₃ F₄ φ : E4 → A}
 
 private lemma integrable_joint_chain (ha : Integrable a) (hd₁ : Integrable d₁)
     (hd₂ : Integrable d₂) (hφ' : Integrable φ') (h₁ : Integrable F₁) (h₂ : Integrable F₂)
     (h₃ : Integrable F₃) (h₄ : Integrable F₄) (hφ : Integrable φ) :
-    Integrable (Function.uncurry (joint a d₁ d₂ φ' F₁ F₂ F₃ F₄ φ)) (volume.prod volume) := by
+    Integrable (Function.uncurry (joint c₁ c₂ a d₁ d₂ φ' F₁ F₂ F₃ F₄ φ)) (volume.prod volume) := by
   have hY := ha.norm.mul_prod (h₁.norm.mul_prod (h₂.norm.mul_prod (h₃.norm.mul_prod h₄.norm)))
   have hP := hφ'.norm.mul_prod (hφ.norm.mul_prod (hd₁.norm.mul_prod hd₂.norm))
   refine (hY.mul_prod hP).mono' ?_ (ae_of_all _ fun z => ?_)
   · have c : Measurable fun z : (E4 × E4 × E4 × E4 × E4) × E4 × E4 × E4 × E4 =>
-        exp (I * phase z.1 z.2) := by
-      unfold phase mink; fun_prop
+        exp (I * phase c₁ c₂ z.1 z.2) := by
+      unfold phase photonSpan mink; fun_prop
     unfold joint Function.uncurry
     exact (c.aestronglyMeasurable.mul ((ha.1.comp_fst.comp_fst.mul
       hd₁.1.comp_fst.comp_snd.comp_snd.comp_snd).mul
@@ -253,18 +276,19 @@ variable [CompleteSpace A]
 /-- The momentum integrals at fixed positions give back the functions of the positions. -/
 private lemma integral_joint_momenta (hφ' : Integrable φ') (hφ : Integrable φ)
     (x₀ y₁ y₂ y₃ y₄ : E4) :
-    ∫ p₁, ∫ p₂, ∫ k, ∫ l, joint a d₁ d₂ φ' F₁ F₂ F₃ F₄ φ (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l)
-      = (a x₀ * fourierM d₁ (y₁ + y₂ + y₃) * fourierM d₂ (y₃ + y₄))
+    ∫ p₁, ∫ p₂, ∫ k, ∫ l, joint c₁ c₂ a d₁ d₂ φ' F₁ F₂ F₃ F₄ φ (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l)
+      = (a x₀ * fourierM d₁ (photonSpan c₁ y₁ y₂ y₃ y₄)
+        * fourierM d₂ (photonSpan c₂ y₁ y₂ y₃ y₄))
         • (fourierM φ' (x₀ - y₁) * F₁ y₁ * F₂ y₂ * F₃ y₃ * F₄ y₄
           * waveIn φ (x₀ + y₂ + y₃ + y₄)) := by
   set M := F₁ y₁ * F₂ y₂ * F₃ y₃ * F₄ y₄
-  have e : ∀ p₁ p₂ k l, joint a d₁ d₂ φ' F₁ F₂ F₃ F₄ φ (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l)
-      = ((a x₀ * (exp (-(I * mink k (y₁ + y₂ + y₃))) • d₁ k))
-          * (exp (-(I * mink l (y₃ + y₄))) • d₂ l))
+  have e : ∀ p₁ p₂ k l, joint c₁ c₂ a d₁ d₂ φ' F₁ F₂ F₃ F₄ φ (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l)
+      = ((a x₀ * (exp (-(I * mink k (photonSpan c₁ y₁ y₂ y₃ y₄))) • d₁ k))
+          * (exp (-(I * mink l (photonSpan c₂ y₁ y₂ y₃ y₄))) • d₂ l))
         • ((exp (-(I * mink p₁ (x₀ - y₁))) • φ' p₁)
           * (M * (exp (I * mink p₂ (x₀ + y₂ + y₃ + y₄)) • φ p₂))) := fun p₁ p₂ k l => by
-    have he : exp (I * phase (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l))
-        = exp (-(I * mink k (y₁ + y₂ + y₃))) * exp (-(I * mink l (y₃ + y₄)))
+    have he : exp (I * phase c₁ c₂ (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l))
+        = exp (-(I * mink k (photonSpan c₁ y₁ y₂ y₃ y₄))) * exp (-(I * mink l (photonSpan c₂ y₁ y₂ y₃ y₄)))
           * (exp (-(I * mink p₁ (x₀ - y₁))) * exp (I * mink p₂ (x₀ + y₂ + y₃ + y₄))) := by
       rw [← exp_add, ← exp_add, ← exp_add, phase]; congr 1; push_cast; ring
     rw [joint, he]
@@ -283,31 +307,38 @@ private lemma integral_joint_momenta (hφ' : Integrable φ') (hφ : Integrable �
 private lemma integral_joint_positions {a : E4 → ℂ} {f₁ f₂ f₃ f₄ : E4 → A} (ha : FourierPair a)
     (h₁ : FourierPair f₁) (h₂ : FourierPair f₂) (h₃ : FourierPair f₃) (h₄ : FourierPair f₄)
     (p₁ p₂ k l : E4) :
-    ∫ x₀, ∫ y₁, ∫ y₂, ∫ y₃, ∫ y₄, joint (waveIn a) d₁ d₂ φ' (fourierM f₁) (fourierM f₂)
+    ∫ x₀, ∫ y₁, ∫ y₂, ∫ y₃, ∫ y₄, joint c₁ c₂ (waveIn a) d₁ d₂ φ' (fourierM f₁) (fourierM f₂)
         (fourierM f₃) (fourierM f₄) φ (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l)
       = (((2 * Real.pi) ^ 4) ^ 5 : ℂ) • ((a (p₁ - p₂) * d₁ k * d₂ l)
-        • (φ' p₁ * f₁ (p₁ - k) * f₂ (p₂ - k) * f₃ (p₂ - k - l) * f₄ (p₂ - l) * φ p₂)) := by
+        • (φ' p₁ * f₁ (p₁ - c₁ 0 • k - c₂ 0 • l) * f₂ (p₂ - c₁ 1 • k - c₂ 1 • l)
+          * f₃ (p₂ - c₁ 2 • k - c₂ 2 • l) * f₄ (p₂ - c₁ 3 • k - c₂ 3 • l) * φ p₂)) := by
   -- one function for each vertex
   have i : ∀ {f : E4 → A}, FourierPair f → ∀ q : E4,
       Integrable fun y => exp (I * mink q y) • fourierM f y := fun h q =>
     integrable_phase h.integrable_fourierM _ (continuous_mink_right q)
-  obtain ⟨g₁, hg₁⟩ : ∃ g, g = fun y => exp (I * mink (p₁ - k) y) • fourierM f₁ y := ⟨_, rfl⟩
-  obtain ⟨g₂, hg₂⟩ : ∃ g, g = fun y => exp (I * mink (p₂ - k) y) • fourierM f₂ y := ⟨_, rfl⟩
-  obtain ⟨g₃, hg₃⟩ : ∃ g, g = fun y => exp (I * mink (p₂ - k - l) y) • fourierM f₃ y := ⟨_, rfl⟩
-  obtain ⟨g₄, hg₄⟩ : ∃ g, g = fun y => exp (I * mink (p₂ - l) y) • fourierM f₄ y := ⟨_, rfl⟩
+  obtain ⟨g₁, hg₁⟩ : ∃ g, g = fun y => exp (I * mink (p₁ - c₁ 0 • k - c₂ 0 • l) y)
+      • fourierM f₁ y := ⟨_, rfl⟩
+  obtain ⟨g₂, hg₂⟩ : ∃ g, g = fun y => exp (I * mink (p₂ - c₁ 1 • k - c₂ 1 • l) y)
+      • fourierM f₂ y := ⟨_, rfl⟩
+  obtain ⟨g₃, hg₃⟩ : ∃ g, g = fun y => exp (I * mink (p₂ - c₁ 2 • k - c₂ 2 • l) y)
+      • fourierM f₃ y := ⟨_, rfl⟩
+  obtain ⟨g₄, hg₄⟩ : ∃ g, g = fun y => exp (I * mink (p₂ - c₁ 3 • k - c₂ 3 • l) y)
+      • fourierM f₄ y := ⟨_, rfl⟩
   have i₁ : Integrable g₁ := hg₁ ▸ i h₁ _
   have i₂ : Integrable g₂ := hg₂ ▸ i h₂ _
   have i₃ : Integrable g₃ := hg₃ ▸ i h₃ _
   have i₄ : Integrable g₄ := hg₄ ▸ i h₄ _
-  have e : ∀ x₀ y₁ y₂ y₃ y₄, joint (waveIn a) d₁ d₂ φ' (fourierM f₁) (fourierM f₂) (fourierM f₃)
+  have e : ∀ x₀ y₁ y₂ y₃ y₄, joint c₁ c₂ (waveIn a) d₁ d₂ φ' (fourierM f₁) (fourierM f₂) (fourierM f₃)
         (fourierM f₄) φ (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l)
       = ((exp (-(I * mink (p₁ - p₂) x₀)) • waveIn a x₀) * (d₁ k * d₂ l))
         • ((φ' p₁ * g₁ y₁ * g₂ y₂ * g₃ y₃) * (g₄ y₄ * φ p₂)) := fun x₀ y₁ y₂ y₃ y₄ => by
-    have he : exp (I * phase (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l))
-        = exp (-(I * mink (p₁ - p₂) x₀)) * (exp (I * mink (p₁ - k) y₁)
-          * (exp (I * mink (p₂ - k) y₂) * (exp (I * mink (p₂ - k - l) y₃)
-          * exp (I * mink (p₂ - l) y₄)))) := by
-      simp only [← exp_add, phase, mink_add, mink_sub, sub_mink]; congr 1; push_cast; ring
+    have he : exp (I * phase c₁ c₂ (x₀, y₁, y₂, y₃, y₄) (p₁, p₂, k, l))
+        = exp (-(I * mink (p₁ - p₂) x₀)) * (exp (I * mink (p₁ - c₁ 0 • k - c₂ 0 • l) y₁)
+          * (exp (I * mink (p₂ - c₁ 1 • k - c₂ 1 • l) y₂)
+          * (exp (I * mink (p₂ - c₁ 2 • k - c₂ 2 • l) y₃)
+          * exp (I * mink (p₂ - c₁ 3 • k - c₂ 3 • l) y₄)))) := by
+      simp only [← exp_add, phase, photonSpan, mink_add, mink_sub, sub_mink, mink_smul, smul_mink]
+      congr 1; push_cast; ring
     rw [joint, he, hg₁, hg₂, hg₃, hg₄]
     simp only [smul_mul_assoc, mul_smul_comm, smul_smul, smul_eq_mul, mul_assoc]
     congr 1; ring
@@ -324,30 +355,40 @@ private lemma integral_joint_positions {a : E4 → ℂ} {f₁ f₂ f₃ f₄ : E
   simp only [smul_mul_assoc, mul_smul_comm, smul_smul, smul_eq_mul, mul_assoc]
   congr 1; ring
 
-/-- The chain of five vertices: the integral over the positions equals `(2π)²⁰` times the integral
-over the momenta. -/
-private lemma integral_chain {a : E4 → ℂ} {f₁ f₂ f₃ f₄ : E4 → A} (ha : FourierPair a)
+/-- The momenta of the four electron lines, for the momenta `p = (p₁, p₂, k, l)`. -/
+@[expose] noncomputable def lineMomentum (c₁ c₂ : Fin 4 → ℝ) (p : E4 × E4 × E4 × E4)
+    (j : Fin 4) : E4 :=
+  (if j = 0 then p.1 else p.2.1) - c₁ j • p.2.2.1 - c₂ j • p.2.2.2
+
+/-- The chain of five vertices `x₁, x₀, x₃, x₂, x₄`: the integral over the positions equals `(2π)²⁰`
+times the integral over the momenta. The photon lines connect points with the distances `X₁`, `X₂`,
+which are sums of distances along the electron line. -/
+lemma integral_chain {a : E4 → ℂ} {f₁ f₂ f₃ f₄ : E4 → A} (ha : FourierPair a)
     (hd₁ : Integrable d₁) (hd₂ : Integrable d₂) (hφ' : Integrable φ') (hφ : Integrable φ)
     (h₁ : FourierPair f₁) (h₂ : FourierPair f₂) (h₃ : FourierPair f₃) (h₄ : FourierPair f₄)
-    (hwa : Integrable (waveIn a)) :
+    (hwa : Integrable (waveIn a)) {X₁ X₂ : E4 → E4 → E4 → E4 → E4}
+    (hX₁ : ∀ x₀ y₁ y₂ y₃ y₄, X₁ (x₀ - y₁) (x₀ + y₂) (x₀ + y₂ + y₃) (x₀ + y₂ + y₃ + y₄)
+      = photonSpan c₁ y₁ y₂ y₃ y₄)
+    (hX₂ : ∀ x₀ y₁ y₂ y₃ y₄, X₂ (x₀ - y₁) (x₀ + y₂) (x₀ + y₂ + y₃) (x₀ + y₂ + y₃ + y₄)
+      = photonSpan c₂ y₁ y₂ y₃ y₄) :
     ∫ x₀, ∫ x₁, ∫ x₃, ∫ x₂, ∫ x₄,
-        (waveIn a x₀ * fourierM d₁ (x₂ - x₁) * fourierM d₂ (x₄ - x₃))
+        (waveIn a x₀ * fourierM d₁ (X₁ x₁ x₃ x₂ x₄) * fourierM d₂ (X₂ x₁ x₃ x₂ x₄))
         • (fourierM φ' x₁ * fourierM f₁ (x₀ - x₁) * fourierM f₂ (x₃ - x₀) * fourierM f₃ (x₂ - x₃)
           * fourierM f₄ (x₄ - x₂) * waveIn φ x₄)
       = (((2 * Real.pi) ^ 4) ^ 5 : ℂ) • ∫ p : E4 × E4 × E4 × E4,
-        (a (p.1 - p.2.1) * d₁ p.2.2.1 * d₂ p.2.2.2) • (φ' p.1 * f₁ (p.1 - p.2.2.1)
-          * f₂ (p.2.1 - p.2.2.1) * f₃ (p.2.1 - p.2.2.1 - p.2.2.2) * f₄ (p.2.1 - p.2.2.2)
+        (a (p.1 - p.2.1) * d₁ p.2.2.1 * d₂ p.2.2.2) • (φ' p.1 * f₁ (lineMomentum c₁ c₂ p 0)
+          * f₂ (lineMomentum c₁ c₂ p 1) * f₃ (lineMomentum c₁ c₂ p 2) * f₄ (lineMomentum c₁ c₂ p 3)
           * φ p.2.1) := by
   have := sFinite_four
   have := sFinite_five
-  have hJ := integrable_joint_chain hwa hd₁ hd₂ hφ' h₁.integrable_fourierM h₂.integrable_fourierM
+  have hJ := integrable_joint_chain (c₁ := c₁) (c₂ := c₂) hwa hd₁ hd₂ hφ' h₁.integrable_fourierM h₂.integrable_fourierM
     h₃.integrable_fourierM h₄.integrable_fourierM hφ
-  set J := joint (waveIn a) d₁ d₂ φ' (fourierM f₁) (fourierM f₂) (fourierM f₃) (fourierM f₄) φ
+  set J := joint c₁ c₂ (waveIn a) d₁ d₂ φ' (fourierM f₁) (fourierM f₂) (fourierM f₃) (fourierM f₄) φ
   have hswap := integral_integral_swap hJ
   -- the momentum side
   have hR : ∫ p, ∫ y, J y p = (((2 * Real.pi) ^ 4) ^ 5 : ℂ) • ∫ p : E4 × E4 × E4 × E4,
-        (a (p.1 - p.2.1) * d₁ p.2.2.1 * d₂ p.2.2.2) • (φ' p.1 * f₁ (p.1 - p.2.2.1)
-          * f₂ (p.2.1 - p.2.2.1) * f₃ (p.2.1 - p.2.2.1 - p.2.2.2) * f₄ (p.2.1 - p.2.2.2)
+        (a (p.1 - p.2.1) * d₁ p.2.2.1 * d₂ p.2.2.2) • (φ' p.1 * f₁ (lineMomentum c₁ c₂ p 0)
+          * f₂ (lineMomentum c₁ c₂ p 1) * f₃ (lineMomentum c₁ c₂ p 2) * f₄ (lineMomentum c₁ c₂ p 3)
           * φ p.2.1) := by
     rw [← integral_smul]
     refine integral_congr_ae (hJ.prod_left_ae.mono fun p hp => ?_)
@@ -356,12 +397,14 @@ private lemma integral_chain {a : E4 → ℂ} {f₁ f₂ f₃ f₄ : E4 → A} (
     exact integral_joint_positions ha h₁ h₂ h₃ h₄ _ _ _ _
   -- the position side
   have hL : ∫ y, ∫ p, J y p = ∫ x₀, ∫ y₁, ∫ y₂, ∫ y₃, ∫ y₄,
-      (waveIn a x₀ * fourierM d₁ (y₁ + y₂ + y₃) * fourierM d₂ (y₃ + y₄))
+      (waveIn a x₀ * fourierM d₁ (photonSpan c₁ y₁ y₂ y₃ y₄)
+        * fourierM d₂ (photonSpan c₂ y₁ y₂ y₃ y₄))
         • (fourierM φ' (x₀ - y₁) * fourierM f₁ y₁ * fourierM f₂ y₂ * fourierM f₃ y₃
           * fourierM f₄ y₄ * waveIn φ (x₀ + y₂ + y₃ + y₄)) := by
     have hG := hJ.integral_prod_left
-    have hG' : ∀ᵐ y, ∫ p, J y p = (waveIn a y.1 * fourierM d₁ (y.2.1 + y.2.2.1 + y.2.2.2.1)
-        * fourierM d₂ (y.2.2.2.1 + y.2.2.2.2)) • (fourierM φ' (y.1 - y.2.1) * fourierM f₁ y.2.1
+    have hG' : ∀ᵐ y, ∫ p, J y p = (waveIn a y.1
+        * fourierM d₁ (photonSpan c₁ y.2.1 y.2.2.1 y.2.2.2.1 y.2.2.2.2)
+        * fourierM d₂ (photonSpan c₂ y.2.1 y.2.2.1 y.2.2.2.1 y.2.2.2.2)) • (fourierM φ' (y.1 - y.2.1) * fourierM f₁ y.2.1
           * fourierM f₂ y.2.2.1 * fourierM f₃ y.2.2.2.1 * fourierM f₄ y.2.2.2.2
           * waveIn φ (y.1 + y.2.2.1 + y.2.2.2.1 + y.2.2.2.2)) :=
       hJ.prod_right_ae.mono fun y hy => by
@@ -384,7 +427,8 @@ private lemma integral_chain {a : E4 → ℂ} {f₁ f₂ f₃ f₄ : E4 → A} (
   rw [← integral_add_left_eq_self _ (x₀ + y₂ + y₃)]
   refine integral_congr_ae (ae_of_all _ fun y₄ => ?_)
   beta_reduce
-  congr 3 <;> (try congr 1) <;> abel_nf
+  rw [hX₁, hX₂]
+  congr 3 <;> congr 1 <;> abel_nf
 
 /-! ## The diagram -/
 
@@ -415,6 +459,21 @@ lemma ruleFactor_eq {e hc : ℝ} (hhc : hc ≠ 0) :
   simp only [h10]
   ring
 
+/-- The constant in front of every diagram with five vertices and two photon lines, after the
+position integrals: the factors of the rules, `-2i/(2π)⁴` from (11) for each of the six lines, and
+`(2π)⁴` for each vertex. -/
+lemma ruleFactor_mul {e hc : ℝ} (hhc : hc ≠ 0) :
+    ruleFactor e hc * ((-(2 * I) / (2 * Real.pi) ^ 4 : ℂ) ^ 6 * ((2 * Real.pi) ^ 4) ^ 5)
+      = (e * fineStructure e hc ^ 2 / (Real.pi ^ 2 * hc) : ℂ) := by
+  have hπ : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+  have hh : (hc : ℂ) ≠ 0 := ofReal_ne_zero.2 hhc
+  rw [ruleFactor, fineStructure]
+  push_cast
+  field_simp
+  ring_nf
+  simp only [show I ^ 16 = 1 by rw [show 16 = 4 * 4 from rfl, pow_mul, I_pow_four, one_pow]]
+  ring
+
 /-- Diagram IIc in position space: (36c) for one of the two graphs, with (26) inserted. The outer
 photon `d₁` connects `x₁` and `x₂`, the inner photon `d₂` connects `x₃` and `x₄`, and the potential
 acts at `x₀`. The functions `s`, `d₁`, `d₂` are the propagators in momentum space, `a` is the
@@ -428,7 +487,8 @@ component `μ` of the potential, `ψ'` and `ψ` are the wave functions. -/
         * waveIn ψ x₄)
 
 omit [CompleteSpace A] in
-private lemma fourierM_mul_mul {s : E4 → A} (hs : Integrable s) (U W : A) (x : E4) :
+/-- Constant factors can be taken out of the Fourier integral. -/
+lemma fourierM_mul_mul {s : E4 → A} (hs : Integrable s) (U W : A) (x : E4) :
     fourierM (fun p => U * s p * W) x = U * fourierM s x * W := by
   have hi : Integrable fun p => exp (-(I * mink p x)) • s p := by
     simpa using integrable_phase hs (fun p => -mink p x) (continuous_mink_left _).neg
@@ -437,12 +497,14 @@ private lemma fourierM_mul_mul {s : E4 → A} (hs : Integrable s) (U W : A) (x :
   simp only [mul_smul_comm, smul_mul_assoc]
 
 omit [CompleteSpace A] in
-private lemma fourierM_mul {s : E4 → A} (hs : Integrable s) (W : A) (x : E4) :
+/-- A constant factor on the right can be taken out of the Fourier integral. -/
+lemma fourierM_mul {s : E4 → A} (hs : Integrable s) (W : A) (x : E4) :
     fourierM (fun p => s p * W) x = fourierM s x * W := by
   simpa using fourierM_mul_mul hs 1 W x
 
 omit [CompleteSpace A] in
-private lemma FourierPair.mul_mul {s : E4 → A} (hs : FourierPair s) (U W : A) :
+/-- Constant factors do not change the conditions for Fourier inversion. -/
+lemma FourierPair.mul_mul {s : E4 → A} (hs : FourierPair s) (U W : A) :
     FourierPair fun p => U * s p * W where
   continuous := (continuous_const.mul hs.continuous).mul continuous_const
   integrable := (hs.integrable.const_mul U).mul_const W
@@ -474,9 +536,13 @@ theorem positionIIc_eq {e hc : ℝ} (hhc : hc ≠ 0) (γ : Fin 4 → A) {s : E4 
           • (ψ' p.1 * γ ν * s (p.1 - p.2.2.1) * γ μ * s (p.2.1 - p.2.2.1)
             * (γ ρ * s (p.2.1 - p.2.2.1 - p.2.2.2) * γ ν * s (p.2.1 - p.2.2.2) * γ ρ)
             * ψ p.2.1) := fun ν ρ => by
-    have h := integral_chain (φ' := ψ') (φ := ψ) ha hd₁ hd₂ hψ' hψ (hs.mul_mul (γ ν) (γ μ))
-      (hs.mul_mul 1 (γ ρ)) (hs.mul_mul 1 (γ ν)) (hs.mul_mul 1 (γ ρ)) hwa
-    simp only [fourierM_mul_mul hs.integrable, one_mul, fourierM_mul hs.integrable] at h
+    have h := integral_chain (c₁ := ![1, 1, 1, 0]) (c₂ := ![0, 0, 1, 1]) (φ' := ψ') (φ := ψ) ha hd₁
+      hd₂ hψ' hψ (hs.mul_mul (γ ν) (γ μ)) (hs.mul_mul 1 (γ ρ)) (hs.mul_mul 1 (γ ν))
+      (hs.mul_mul 1 (γ ρ)) hwa (X₁ := fun x₁ _ x₂ _ => x₂ - x₁) (X₂ := fun _ x₃ _ x₄ => x₄ - x₃)
+      (fun _ _ _ _ _ => by simp [photonSpan]; abel) (fun _ _ _ _ _ => by simp [photonSpan]; abel)
+    simp only [fourierM_mul_mul hs.integrable, one_mul, fourierM_mul hs.integrable, lineMomentum,
+      Matrix.cons_val, Fin.isValue, Fin.reduceEq, ite_true, ite_false, one_smul, zero_smul,
+      sub_zero] at h
     simp only [mul_assoc] at h ⊢
     rw [mul_smul, ← h]
     simp only [← integral_smul]
@@ -486,17 +552,7 @@ theorem positionIIc_eq {e hc : ℝ} (hhc : hc ≠ 0) (γ : Fin 4 → A) {s : E4 
     simp only [positionProp, ← hc', smul_mul_assoc, mul_smul_comm, smul_smul, smul_eq_mul]
     congr 1; ring
   simp only [positionIIc, key, ← Finset.smul_sum, smul_smul]
-  congr 1
-  have hπ : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
-  have hh : (hc : ℂ) ≠ 0 := ofReal_ne_zero.2 hhc
-  rw [ruleFactor, fineStructure, hc']
-  push_cast
-  have h10 : I ^ 10 = -1 := by rw [show 10 = 4 * 2 + 2 from rfl, pow_add, pow_mul, I_pow_four]; simp
-  have h6 : I ^ 6 = -1 := by rw [show 6 = 4 + 2 from rfl, pow_add, I_pow_four]; simp
-  field_simp
-  ring_nf
-  simp only [show I ^ 16 = 1 by rw [show 16 = 4 * 4 from rfl, pow_mul, I_pow_four, one_pow]]
-  ring
+  rw [hc', ruleFactor_mul hhc]
 
 /-! ## The mirror image -/
 
@@ -514,36 +570,42 @@ section Mirror
 open MulOpposite
 
 omit [CompleteSpace A] in
-private lemma integral_op {X : Type*} [MeasurableSpace X] {m : Measure X} (f : X → A) :
+/-- The integral commutes with the passage to the opposite algebra. -/
+lemma integral_op {X : Type*} [MeasurableSpace X] {m : Measure X} (f : X → A) :
     ∫ x, op (f x) ∂m = op (∫ x, f x ∂m) :=
   (opContinuousLinearEquiv ℂ : A ≃L[ℂ] Aᵐᵒᵖ).integral_comp_comm f
 
 omit [CompleteSpace A] in
-private lemma fourierM_op (f : E4 → A) (x : E4) :
+/-- The Fourier integral in the opposite algebra. -/
+lemma fourierM_op (f : E4 → A) (x : E4) :
     fourierM (fun p => op (f p)) x = op (fourierM f x) := by
   simp only [fourierM, ← op_smul, integral_op]
 
 omit [CompleteSpace A] in
-private lemma positionProp_op (f : E4 → A) (x : E4) :
+/-- The propagator in the opposite algebra. -/
+lemma positionProp_op (f : E4 → A) (x : E4) :
     positionProp (fun p => op (f p)) x = op (positionProp f x) := by
   simp only [positionProp, fourierM_op, op_smul]
 
 omit [CompleteSpace A] in
-private lemma FourierPair.op {f : E4 → A} (h : FourierPair f) :
+/-- The conditions for Fourier inversion in the opposite algebra. -/
+lemma FourierPair.op {f : E4 → A} (h : FourierPair f) :
     FourierPair fun p => op (f p) where
   continuous := continuous_op.comp h.continuous
   integrable := (opContinuousLinearEquiv ℂ : A ≃L[ℂ] Aᵐᵒᵖ).integrable_comp_iff.2 h.integrable
   integrable_fourierM := ((opContinuousLinearEquiv ℂ : A ≃L[ℂ] Aᵐᵒᵖ).integrable_comp_iff.2
     h.integrable_fourierM).congr (ae_of_all _ fun x => (fourierM_op f x).symm)
 
-private lemma fourierM_comp_neg (f : E4 → V) (x : E4) :
+/-- Reflection of the momenta reflects the positions. -/
+lemma fourierM_comp_neg (f : E4 → V) (x : E4) :
     fourierM (fun p => f (-p)) x = fourierM f (-x) := by
   rw [fourierM, fourierM, ← integral_neg_eq_self]
   refine integral_congr_ae (ae_of_all _ fun p => ?_)
   have : mink (-p) x = mink p (-x) := by simp only [mink, PiLp.neg_apply]; ring
   simp only [neg_neg, this]
 
-private lemma FourierPair.comp_neg {f : E4 → V} (h : FourierPair f) :
+/-- The conditions for Fourier inversion are invariant under reflection. -/
+lemma FourierPair.comp_neg {f : E4 → V} (h : FourierPair f) :
     FourierPair fun p => f (-p) where
   continuous := h.continuous.comp continuous_neg
   integrable := h.integrable.comp_neg
@@ -577,6 +639,23 @@ private lemma op_positionIIcMirror (e hc : ℝ) (γ : Fin 4 → A) (s : E4 → A
   simp only [waveIn_eq, fourierM_op, positionProp_op, fourierM_comp_neg, neg_neg,
     show ∀ x y : E4, -x - -y = y - x from fun x y => by abel, op_mul, mul_assoc]
 
+omit [NormedSpace ℂ V] in
+/-- The momenta `p₁` and `p₂` of the electron may be exchanged under the integral. -/
+lemma integral_swapElectrons [NormedSpace ℝ V] (f : E4 × E4 × E4 × E4 → V) :
+    ∫ p : E4 × E4 × E4 × E4, f (p.2.1, p.1, p.2.2) = ∫ p, f p := by
+  have := sFinite_two
+  let T : E4 × E4 × E4 × E4 ≃ᵐ E4 × E4 × E4 × E4 :=
+    (MeasurableEquiv.prodAssoc.symm.trans
+      (MeasurableEquiv.prodCongr MeasurableEquiv.prodComm (MeasurableEquiv.refl _))).trans
+      MeasurableEquiv.prodAssoc
+  have hT : MeasurePreserving T := by
+    have h1 := (measurePreserving_prodAssoc (volume : Measure E4) (volume : Measure E4)
+      (volume : Measure (E4 × E4)))
+    have h2 := (Measure.measurePreserving_swap (μ := (volume : Measure E4))
+      (ν := (volume : Measure E4))).prod (MeasurePreserving.id (volume : Measure (E4 × E4)))
+    exact (h1.comp h2).comp (h1.symm _)
+  exact hT.integral_comp T.measurableEmbedding f
+
 /-- The constant in front of the mirror image of diagram IIc is the same. -/
 theorem positionIIcMirror_eq {e hc : ℝ} (hhc : hc ≠ 0) (γ : Fin 4 → A) {s : E4 → A}
     {d₁ d₂ a : E4 → ℂ} {ψ' ψ : E4 → A} (hs : FourierPair s) (hd₁ : Integrable d₁)
@@ -594,26 +673,13 @@ theorem positionIIcMirror_eq {e hc : ℝ} (hhc : hc ≠ 0) (γ : Fin 4 → A) {s
   simp only [op_smul, Finset.op_sum, ← integral_op]
   congr 1
   refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun ρ _ => ?_
-  -- exchange `p₁` and `p₂`
-  have := sFinite_two
-  let T : E4 × E4 × E4 × E4 ≃ᵐ E4 × E4 × E4 × E4 :=
-    (MeasurableEquiv.prodAssoc.symm.trans
-      (MeasurableEquiv.prodCongr MeasurableEquiv.prodComm (MeasurableEquiv.refl _))).trans
-      MeasurableEquiv.prodAssoc
-  have hT : MeasurePreserving T := by
-    have h1 := (measurePreserving_prodAssoc (volume : Measure E4) (volume : Measure E4)
-      (volume : Measure (E4 × E4)))
-    have h2 := (Measure.measurePreserving_swap (μ := (volume : Measure E4))
-      (ν := (volume : Measure E4))).prod (MeasurePreserving.id (volume : Measure (E4 × E4)))
-    exact (h1.comp h2).comp (h1.symm _)
-  rw [← hT.integral_comp T.measurableEmbedding]
+  rw [← integral_swapElectrons]
   refine integral_congr_ae (ae_of_all _ fun p => ?_)
   obtain ⟨p₁, p₂, k, l⟩ := p
   change (a (-(p₂ - p₁)) * d₁ k * d₂ l) • _ = _
   rw [neg_sub]
   congr 1
   simp only [op_mul, mul_assoc]
-  rfl
 
 end Mirror
 
