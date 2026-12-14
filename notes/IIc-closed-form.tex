@@ -1,0 +1,201 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\newcommand{\lam}{\lambda}
+\newcommand{\z}{\zeta(3)}
+
+\title{Diagram IIc: the parameter integrals in closed form}
+\author{Ralf Stephan\\ in collaboration with Claude Code}
+\date{14 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In \cite{N1} the contribution of diagram IIc to the magnetic moment of the electron is derived from
+the amplitude of Karplus and Kroll, as a sum of ten integrals over parameters and one infrared term.
+Here we do these integrals exactly. The result is
+\[
+ \mu_{\mathrm{IIc}}=\Bigl(\frac\alpha\pi\Bigr)^{\!2}\Bigl\{-\frac{67}{24}+\frac{\pi^2}{18}
+ +\frac{\pi^2}3\ln2-\frac12\z-\frac12\ln\frac{\lam^2}{\kappa^2}\Bigr\},
+\]
+where the part without the logarithm of the photon mass is $-0.5640209\ldots$ This is the result of
+Petermann (1957). It is not used in the calculation. The exact steps are checked by the script
+\url{checks/iic_closed_form.py}.
+\end{abstract}
+
+\section{Reduction to two variables}
+
+We start from the integrands (2.3) of Petermann \cite{P}, with the corrected sign of $\mu(J)$. They
+are functions of $u,v,w,t$, and of $x$ or $z$ in some terms. All variables run from $0$ to $1$. In
+this note $v$ is Petermann's $v$, and $s=1-u+uv$.
+
+In the terms with $T$ and $T_z$ we replace $t$ by $\tau=uvt/s$. In the terms with $T'$, $T'_z$,
+$T_j$, $T'_j$ we use $\tau=uvtw/s$. The denominators then depend on two variables only, up to a
+factor:
+\[
+ T_z\,dt=\frac{d\tau}{u\,(\tau+zwV)},\quad T'_z\,dt=\frac{d\tau}{u\,(\tau+zV)},\quad
+ T'_j\,dt=\frac{x\,d\tau}{u\,(\tau+xV)},\quad T_j\,dt=\frac{v(1-v)\,d\tau}{u\,(\tau+xV)^2},
+\]
+with $V=v(1-v)(1-\tau)^2$. For given $\tau$ and $v$ the condition $t\le1$, or $tw\le1$, is
+\[
+ u\ge a=\frac{\tau}{\tau+v(1-\tau)} .
+\]
+The integrals over $u$ from $a$ to $1$, and over $w,x,z$, are elementary. In the terms with $T'$,
+$T'_z$, $T_j$, $T'_j$ the integrand times $dt/d\tau$ does not depend on $w$, so $w$ gives the factor
+$1-\tau s/(uv)$. What remains is an integral over $\tau$ and $v$ from $0$ to $1$. The integrand is a
+rational function of $\tau,v$ times products of the two logarithms $\ln a$ and $\ln(1+V/\tau)$.
+
+The important point is the factorization
+\begin{equation}\label{fac}
+ \tau+V=\bigl(1-v(1-\tau)\bigr)\bigl(\tau+v(1-\tau)\bigr).
+\end{equation}
+It makes all denominators and all arguments of logarithms linear in $v$.
+
+\section{The integral over \texorpdfstring{$v$}{v}}
+
+For a word $w=s_1\dots s_n$ of numbers let
+\[
+ L_{s_1s_2\dots s_n}(x)=\int_0^x\frac{dy}{y-s_1}\,L_{s_2\dots s_n}(y),\qquad L(x)=1\ \text{for the empty word},
+ \qquad L_{0\dots0}(x)=\frac{\ln^nx}{n!} .
+\]
+By \eqref{fac}, with $b=-\tau/(1-\tau)$ and $c=1/(1-\tau)$,
+\[
+ \ln a=-L_b(v),\qquad \ln\Bigl(1+\frac V\tau\Bigr)=L_b(v)+L_c(v),
+\]
+and $L_bL_c=L_{bc}+L_{cb}$, $L_b^2=2L_{bb}$. So the integrand is $\sum_wR_w(v)L_w(v)$, where the $R_w$
+are rational with poles at $0,1,b,c$. Partial fractions and integration by parts give a primitive of
+the same form: $L_w/(v-s)$ has the primitive $L_{sw}$, and other powers lower the length of $w$.
+
+We need the primitive at $v=0$ and $v=1$. At both ends single terms have poles and logarithms. We
+expand the $L_w$ in powers of $v$, or of $1-v$ and $\ln(1-v)$. The script checks that all singular terms
+cancel. The constant term in the expansion of $L_w$ at $v=1$ is denoted by $C_w$. It is $L_w(1)$ if $w$
+does not begin with the letter $1$.
+
+\section{The integral over \texorpdfstring{$\tau$}{tau}}
+
+We use $t=1-\tau$ as the last variable, so $b=-(1-t)/t$ and $c=1/t$. With $s_0=1$ and $s_{n+1}=0$,
+\[
+ dC_{s_1\dots s_n}=\sum_{i=1}^nC_{s_1\dots\hat s_i\dots s_n}\,
+ \bigl[d\ln(s_{i-1}-s_i)-d\ln(s_i-s_{i+1})\bigr],
+\]
+where $d\ln0$ is read as $0$. This standard formula follows by integration by parts; see for instance
+\cite{Pa}. The differences of the letters $0,1,b,c$ are
+\[
+ b=-\frac{1-t}t,\quad b-1=-\frac1t,\quad c=\frac1t,\quad c-1=\frac{1-t}t,\quad c-b=\frac{2-t}t .
+\]
+They contain only the factors $t$, $1-t$ and $2-t$. For $t\to0$ the letters $b$ and $c$ go to infinity,
+so $dy/(y-b)$ and $dy/(y-c)$ are $O(t)\,dy$ and $C_w\to0$ for all words that contain $b$ or $c$. Therefore
+every $C_w$ is a combination of functions $L_{w'}(t)$ with letters $0,1,2$ and integer coefficients. So
+only numbers $L_{w'}(1)$ with these three letters can appear in the end.
+
+The sum of the ten terms becomes a single integral,
+\begin{equation}\label{one}
+\begin{aligned}
+ \int_0^1\!dt\,\Bigl\{&\frac{19}t-\frac94-\frac{19t}8
+ +\Bigl[\frac{57}{t^2}-\frac{55}{2t}-\frac3{t-2}-\frac{67}8-4t\Bigr]L_1\\
+ &+\Bigl[\frac{190}{t^3}-\frac{447}{2t^2}+\frac{40}t+\frac{13}4+\frac t2+6t^2\Bigr]L_{11}
+ +\bigl[1+2t-2t^2\bigr]L_{01}\\
+ &-\Bigl[\frac{152}{t^3}-\frac{180}{t^2}+\frac{32}t+2+2t+4t^2\Bigr]L_{21}\\
+ &+\Bigl[\frac{190}{t^4}-\frac{320}{t^3}+\frac{135}{t^2}\Bigr]L_{111}
+ -\Bigl[\frac{152}{t^4}-\frac{256}{t^3}+\frac{108}{t^2}\Bigr]L_{121}\Bigr\},
+\end{aligned}
+\end{equation}
+with $L_w=L_w(t)$, for example $L_1=\ln(1-t)$, $L_{11}=\frac12\ln^2(1-t)$ and $L_{01}=-\mathrm{Li}_2(t)$.
+The poles at $t=0$ cancel in the sum. The same method gives the integral over $t$. The end point $t=1$
+leaves six constants.
+
+\section{The constants}
+
+With $x=1-t$,
+\begin{align*}
+ L_{01}(1)&=\int_0^1\!\frac{\ln(1-t)}t\,dt=-\frac{\pi^2}6, &
+ L_{21}(1)&=-\int_0^1\!\frac{\ln x}{1+x}\,dx=\frac{\pi^2}{12},\\
+ L_{011}(1)&=\frac12\int_0^1\!\frac{\ln^2(1-t)}t\,dt=\z, &
+ L_{211}(1)&=-\frac12\int_0^1\!\frac{\ln^2x}{1+x}\,dx=-\frac34\z,\\
+ L_{221}(1)&=\int_0^1\!\frac{\ln x\ln(1+x)}{1+x}\,dx=-\frac C2, &
+ L_{021}(1)&=\int_0^1\!\frac{\ln x\ln(1-x)}{1+x}\,dx=I .
+\end{align*}
+The first four follow by expansion in a series. For the last two let
+\[
+ C=\int_0^1\!\frac{\ln^2(1+x)}x\,dx,\quad E=\int_0^1\!\frac{\ln(1-x)\ln(1+x)}x\,dx,\quad
+ K=\int_0^1\!\frac{\ln x\ln(1+x)}{1-x}\,dx .
+\]
+\paragraph{$C$ and $E$.} We have $\int_0^1\ln^2(1-x)\,dx/x=2\z$. The substitution $y=x^2$ gives
+$\int_0^1\ln^2(1-x^2)\,dx/x=\z$. The substitution $y=\frac{1-x}{1+x}$ gives
+$\int_0^1\ln^2\frac{1-x}{1+x}\,\frac{dx}x=2\int_0^1\frac{\ln^2y}{1-y^2}\,dy=\frac72\z$. Expanding the
+squares,
+\[
+ 2\z+C+2E=\z,\qquad 2\z+C-2E=\tfrac72\z,
+\]
+so $C=\frac14\z$ and $E=-\frac58\z$.
+
+\paragraph{$I$.} Integration by parts gives $I=K-E$. For a second relation we add four integrals:
+\[
+ \begin{aligned}
+ I+K&+\int_0^1\!\frac{\ln x\ln(1-x)}{1-x}\,dx+\int_0^1\!\frac{\ln x\ln(1+x)}{1+x}\,dx\\
+ &=\int_0^1\!\frac{2\ln x\ln(1-x^2)}{1-x^2}\,dx
+ =\frac12\int_0^1\!\frac{y^{-1/2}\ln y\ln(1-y)}{1-y}\,dy .
+ \end{aligned}
+\]
+The third and the fourth integral are $\z$ and $-\frac C2$. The last one is
+$\partial_p\partial_rB(p,r)$ at $p=\frac12$, $r\to0$, where $B$ is the beta function. It is
+$-\frac12\psi''(\frac12)+(\gamma+\psi(\frac12))\psi'(\frac12)=7\z-\pi^2\ln2$. So
+$I+K=\frac{21}8\z-\frac{\pi^2}2\ln2$, and
+\[
+ I=\frac{13}8\z-\frac{\pi^2}4\ln2 .
+\]
+
+\section{Result}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lrrrrr}
+\toprule
+ & $1$ & $\pi^2$ & $\pi^2\ln2$ & $\z$ & value\\
+\midrule
+$\mu(A_1)$ & $-\frac74$ & $\frac18$ & $\frac12$ & $-\frac14$ & $2.603731$\\
+$\mu(A_2)$ & $\frac76$ & $-\frac14$ & $\frac1{12}$ & $\frac18$ & $-0.580387$\\
+$\mu(B)$ & $\frac32$ & $-\frac5{24}$ & $\frac14$ & $-\frac58$ & $0.402819$\\
+$\mu(D)$ & $\frac{53}{12}$ & $\frac5{144}$ & $0$ & $-4$ & $-0.048866$\\
+$\mu(E_1)$ & $\frac34$ & $-\frac18$ & $0$ & $0$ & $-0.483701$\\
+$\mu(E_2)$ & $-5$ & $\frac7{24}$ & $0$ & $2$ & $0.282748$\\
+$\mu(E_3)$ & $-1$ & $\frac1{12}$ & $0$ & $0$ & $-0.177533$\\
+$\mu(F_1)$ & $\frac{27}{16}$ & $-\frac5{24}$ & $\frac14$ & $-\frac98$ & $-0.010709$\\
+$\mu(F_2)$ & $-\frac{13}{16}$ & $\frac5{24}$ & $-\frac12$ & $\frac74$ & $-0.073277$\\
+$\mu(J)$ & $-\frac52$ & $\frac5{48}$ & $-\frac14$ & $\frac{13}8$ & $-1.228846$\\
+$\mu(H)$ & $-\frac54$ & $0$ & $0$ & $0$ & $-1.250000$\\
+\midrule
+sum & $-\frac{67}{24}$ & $\frac1{18}$ & $\frac13$ & $-\frac12$ & $-0.564021$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In $\mu(H)$ the term $-\frac12\ln(\lam^2/\kappa^2)$ is left out. Petermann's value $2.60$ for
+$\mu(A_1)$, in a note added in proof of \cite{P}, agrees with the first line.
+
+As a check that does not depend on the method, the script also integrates the functions of $\tau$ and
+$v$ from Section~1 numerically. All ten terms agree with the table to better than $10^{-17}$.
+
+\paragraph{What is not shown.} Diagram IId, which cancels the term with $\ln\lam^2$, is not treated.
+Nothing in this note is proved in Lean.
+
+\begin{thebibliography}{9}
+\bibitem{N1} \emph{Diagram IIc: from the amplitude of Karplus and Kroll to the parameter integrals of
+ Petermann}, \url{notes/IIc-parameter-integrals.pdf} in this repository.
+\bibitem{P} A.~Petermann, \emph{Fourth order magnetic moment of the electron}, Nucl.\ Phys.\
+ \textbf{5}, 677 (1958).
+\bibitem{Pa} E.~Panzer, \emph{Algorithms for the symbolic integration of hyperlogarithms with
+ applications to Feynman integrals}, Comput.\ Phys.\ Commun.\ \textbf{188}, 148 (2015).
+\end{thebibliography}
+\end{document}

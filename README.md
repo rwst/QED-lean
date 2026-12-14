@@ -74,27 +74,42 @@ read the definitions in the files above. These are the choices made:
   the momenta of the two electrons exchanged. This leaves the coefficients of $\gamma_\mu$ and of the
   magnetic-moment term $\sigma_{\mu\nu}(p_1-p_2)_\nu$ unchanged.
 
-**Not done:** the remaining items of the challenge. In particular, there is no proof here of the
-value of IIc, neither of the result in [KK] nor of Petermann's. The next step towards it is below.
+**Not done in Lean:** the magnetic moment. It is derived below by hand and computer algebra.
+**Not done at all:** diagram IId, and with it the cancellation of the infrared terms (item 4 of the
+challenge).
 
-## From (42) to the magnetic moment
+## The magnetic moment of IIc
 
-The note [`notes/IIc-parameter-integrals.pdf`](notes/IIc-parameter-integrals.pdf) derives the
-contribution of IIc to the magnetic moment from the corrected Eq. (42), as integrals over parameters
-between 0 and 1. The result is the list of integrals (2.3) of Petermann [P], which he gives without
-the derivation, except that the term $\mu(J)$ is printed there with the wrong sign. The infrared term
-$-\tfrac12\ln(\lambda^2/\kappa^2)-\tfrac54$ is included.
+Starting from the corrected Eq. (42), the contribution of IIc in units of $(\alpha/\pi)^2$ is
 
-This part is not formalized in Lean. Its algebra is checked exactly by
-[`iic_to_petermann.py`](checks/iic_to_petermann.py); convergence and limits are proved by hand in the
-note. The last integrations, which give the closed formula, are not done here.
+```math
+-\frac{67}{24}+\frac{\pi^2}{18}+\frac{\pi^2}{3}\ln 2-\frac12\zeta(3)
+-\frac12\ln\frac{\lambda^2}{\kappa^2}
+```
+
+The part without the photon mass is −0.5640209…, the result of Petermann (1957). His result is not
+used in the derivation. There are two steps.
+
+**1. From (42) to integrals over parameters.** The note
+[`notes/IIc-parameter-integrals.pdf`](notes/IIc-parameter-integrals.pdf) does the Dirac algebra and
+the integral over $k$. The result is the list of integrals (2.3) of Petermann [P], which he gives
+without the derivation, except that the term $\mu(J)$ is printed there with the wrong sign. The
+algebra is checked exactly by [`iic_to_petermann.py`](checks/iic_to_petermann.py).
+
+**2. The integrals over parameters.** The note
+[`notes/IIc-closed-form.pdf`](notes/IIc-closed-form.pdf) does these integrals exactly, term by term.
+The calculation is done by [`iic_closed_form.py`](checks/iic_closed_form.py), which also compares each
+term with a numerical integration.
+
+This part is not formalized in Lean. Convergence and limits are proved by hand in the notes.
 
 ## Numerical checks
 
 The scripts in [`checks/`](checks/) are independent of the Lean code. They are numerical or symbolic
-checks, not proofs. They need Python with NumPy and SymPy, and each takes about a minute or less.
+checks, not proofs. They need Python with NumPy, SymPy and mpmath, and each takes about a minute or less.
 
-- [`iic_to_petermann.py`](checks/iic_to_petermann.py) is the exact symbolic derivation described
+- [`iic_to_petermann.py`](checks/iic_to_petermann.py) and
+  [`iic_closed_form.py`](checks/iic_closed_form.py) are the exact symbolic calculations described
   above.
 - [`moment_IIc.py`](checks/moment_IIc.py) computes the magnetic moment from (42), without using any
   published value. The table gives the result in units of $(\alpha/\pi)^2$, without the infrared term
