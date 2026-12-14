@@ -1,0 +1,259 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\newcommand{\ks}{\gamma\!\cdot\!k}
+\newcommand{\lam}{\lambda}
+\newcommand{\sq}{\sigma_{\mu\nu}q_\nu}
+
+\title{Diagram IIc: from the amplitude of Karplus and Kroll\\ to the parameter integrals of Petermann}
+\author{Ralf Stephan\\ in collaboration with Claude Code}
+\date{14 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Equation (42) of Karplus and Kroll~\cite{KK} is the amplitude of diagram IIc. Petermann~\cite{P}
+writes its contribution to the magnetic moment of the electron as a list of integrals over
+parameters between $0$ and $1$, his Eqs.\ (2.3) and (2.4), without the derivation. We give the
+derivation. It starts from (42) with the corrected sign in Eq.\ (31) of~\cite{KK}. All of
+Petermann's terms follow, point by point in the integrand, with one exception: the term $\mu(J)$ is
+printed with the wrong overall sign. The algebra is checked exactly by the script
+\url{checks/iic_to_petermann.py}. No value of the magnetic moment is used.
+\end{abstract}
+
+\section{The amplitude}
+
+We use the conventions of~\cite{KK} with $\kappa=1$: $p^2=\mathbf p^2-p_0^2$,
+$\gamma_\mu\gamma_\nu+\gamma_\nu\gamma_\mu=2\delta_{\mu\nu}$,
+$\sigma_{\mu\nu}=\frac1{2i}[\gamma_\mu,\gamma_\nu]$. The electron has $p_1^2=p_2^2=-1$ and
+$\bar\psi_1(i\gamma\!\cdot\!p_1+1)=0=(i\gamma\!\cdot\!p_2+1)\psi_2$. The momentum transfer is
+$q=p_1-p_2$. Put
+\[
+ S_j=i\gamma\!\cdot\!(p_j-k)-1,\qquad D_j=(p_j-k)^2+1=k^2-2p_j\!\cdot\!k,\qquad
+ h(u)=1-u-\tfrac12u^2 .
+\]
+With $d^4k=i\,d^4k_E$, and divided by the amplitude $-\frac{e}{\hbar c}(2\pi)^4\,
+\bar\psi_1\gamma_\mu\psi_2$ of the Dirac vertex, (42) is
+\begin{equation}\label{amp}
+ \begin{aligned}
+ \Bigl(\frac\alpha\pi\Bigr)^{\!2}\,\frac1{4\pi^2}&\int d^4k_E\int_0^1\!\!u\,du\int_0^1\!\!dv\;
+ \frac{\gamma_\nu S_1\gamma_\mu S_2}{(k^2+\lam^2)D_1D_2}
+\\
+ &\times\Bigl\{\frac{K_\nu}{\Lambda'^2}+\gamma_\nu(\Lambda'^2-\Lambda_0^2)
+ \Bigl[\int_0^1\!\frac{dz}{\Lambda_0^2+(\Lambda'^2-\Lambda_0^2)z}
+ -\frac{2h(u)}{\Lambda'^2\Lambda_0^2}\Bigr]\Bigr\},
+ \end{aligned}
+\end{equation}
+where $\Lambda_0^2=u^2+\lam^2(1-u)$ and
+$\Lambda'^2=\Lambda_0^2+u^2v(1-v)k^2+u(1-u)v\,D_2$. The prefactor, including the factor $2$ for the
+mirror image of IIc, is proved in Lean (\texttt{tendsto\_amplitude\_add\_mirror}).
+
+\paragraph{The magnetic moment.}
+To first order in $q$, the matrix element of \eqref{amp} has the form
+$F\gamma_\mu+S\,\sq+H\,q_\mu$. The Gordon identity
+\[
+ \gamma_\mu=\frac{(p_1+p_2)_\mu}{2i}-\frac12\,\sq\qquad\text{(between $\bar\psi_1$ and $\psi_2$)}
+\]
+shows that the Dirac moment corresponds to $S=-\frac12$. So a term $S\,\sq$ is the anomalous moment
+$-2S$. The term $q_\mu$ cancels against the mirror image. We write $[X_\mu]$ for the coefficient $S$
+of $X_\mu$. In units of $(\alpha/\pi)^2$,
+\begin{equation}\label{mu}
+ \mu=-\frac1{2\pi^2}\int d^4k_E\int_0^1\!\!u\,du\int_0^1\!\!dv\,[\,\cdots]
+\end{equation}
+with the integrand of \eqref{amp} in the bracket.
+
+\section{The terms}
+
+We act with the bracket in \eqref{amp} on $\psi_2$ and use
+$S_2\,(i\gamma\!\cdot\!(p_2-k)+1)=-D_2$. With the corrected sign in (31),
+\begin{align*}
+ S_2K_\nu\psi_2={}&D_2\bigl\{\underbrace{(1-u^2)\gamma_\nu}_{A_1}
+ +\underbrace{i(1-u)(1-uv)(2p_2-k)_\nu}_{A_2}
+ +\underbrace{i(1-u+2uv)(1-uv)k_\nu}_{A_3}\bigr\}\psi_2\\
+ &+S_2\bigl\{\underbrace{-(1-u)(1-uv)D_2\,\gamma_\nu}_{B}
+ +\underbrace{iu(1+u)(1-2v)k_\nu}_{C}
+ +\underbrace{(1-u+u^2v(1-v))k^2\gamma_\nu}_{D}\\
+ &\qquad+\underbrace{u(1-u)\,\tfrac i2[\gamma_\nu,\ks]}_{E}\bigr\}\psi_2 .
+\end{align*}
+These are Petermann's terms (2.2), with the same $v$. (In Lean: \texttt{K31\_mul\_spinor}.) The other
+terms of \eqref{amp} are
+\[
+ F=\gamma_\nu\int_0^1\!dz\,\frac{u^2v(1-v)k^2+u(1-u)vD_2}{\Lambda_0^2+(\Lambda'^2-\Lambda_0^2)z},
+ \qquad J=\frac{2h(u)}{\Lambda'^2}\,\gamma_\nu,\qquad H=-\frac{2h(u)}{\Lambda_0^2}\,\gamma_\nu .
+\]
+
+\paragraph{Terms without a magnetic moment.}
+Since $\bar\psi_1\,i\ks\,S_1=\bar\psi_1D_1$, a factor $k_\nu$ in place of $\gamma_\nu$ cancels the
+denominator $D_1$. The integral then depends on the momentum $p_2$ only and gives a multiple of
+$\gamma_\mu$. So $A_3$ and $C$ do not contribute.
+
+\paragraph{The term $E$.}
+Moving $\ks$ to the left and using the Dirac equation, we get
+\[
+ S_2\,\tfrac i2[\gamma_\nu,\ks]\,\psi_2
+ =\bigl\{-D_2\gamma_\nu-2S_2\gamma_\nu-2i\,p_{2\nu}S_2+i\,k_\nu S_2\bigr\}\psi_2 .
+\]
+The last term does not contribute. The first three give the three terms $E_1,E_2,E_3$ of $\mu(E)$
+in (2.3).
+
+\paragraph{Magnetic parts of the numerators.}
+Only four matrices remain. After the Feynman parameters are introduced, $k=ap_1+bp_2+l$, the odd
+powers of $l$ drop out, and $l_\mu l_\nu$ becomes $\frac14\delta_{\mu\nu}l^2$. With $c=a+b$:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+matrix $X_\mu$ & magnetic part $[X_\mu]$ & used in\\
+\midrule
+$\gamma_\nu S_1\gamma_\mu\gamma_\nu$ & $-2(1-c)$ & $A_1,\ E_1$\\
+$i\gamma\!\cdot\!(2p_2-k)\,S_1\gamma_\mu$ & $2a$ & $A_2$\\
+$\gamma_\nu S_1\gamma_\mu S_2\gamma_\nu$ & $2c(1-c)$ & $B,\ D,\ E_2,\ F,\ H,\ J$\\
+$2i\,\gamma\!\cdot\!p_2\,S_1\gamma_\mu S_2$ & $-l^2$ & $E_3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only the last one contains $l^2$. So the magnetic part of the
+integral over $k$ converges for large $k$.
+
+\section{The integral over \texorpdfstring{$k$}{k}}
+
+Set $\lam=0$ for the moment. Then
+\[
+ \Lambda'^2=uv(1-uv)\,\bigl[k^2-2\rho\,p_2\!\cdot\!k+M\bigr],\qquad
+ \rho=\frac{1-u}{1-uv},\qquad M=\frac{u}{v(1-uv)} .
+\]
+We combine the denominators with Feynman parameters $x_1,x_2,y$ for $D_1,D_2,\Lambda'^2$, and the
+rest of the weight for $k^2$. Then $a=x_1$, $b=x_2+\rho y$, and the denominator is $l^2+\Delta$ with the $\Delta$
+below. The shift from $k$ to $l$ is complex in the fourth component. It moves the contour of $k_4$ and
+crosses no pole.
+\[
+ \Delta=c^2+ab\,q^2+yM .
+\]
+The term with $q^2$ is of second order, so we set $q=0$ in $\Delta$. The integrals are
+\[
+ \int\!\frac{d^4l}{(l^2+\Delta)^3}=\frac{\pi^2}{2\Delta},\qquad
+ \int\!\frac{d^4l}{(l^2+\Delta)^4}=\frac{\pi^2}{6\Delta^2},\qquad
+ \int\!\frac{l^2\,d^4l}{(l^2+\Delta)^4}=\frac{\pi^2}{3\Delta} .
+\]
+With the factors $2!$ and $3!$ of the Feynman formula, a magnetic part $S_0+S_2l^2$ gives
+$\pi^2S_0/\Delta$ for three denominators, and $\pi^2(S_0/\Delta^2+2S_2/\Delta)$ for four. Petermann's
+parameters $w,t,x$ are the following:
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+denominators & parameters & Jacobian & used in\\
+\midrule
+$k^2,\ D_1,\ \Lambda'^2$ & $x_1=w(1-t)$, $y=wt$ & $w$ & $A_1,A_2,B,E_1,F_2$\\
+$D_1,\ D_2,\ \Lambda'^2$ & $x_1=1-w$, $x_2=w(1-t)$, $y=wt$ & $w$ & $D,F_1$\\
+$k^2,\ D_1,\ D_2,\ \Lambda'^2$ & $x_1=x(1-w)$, $x_2=xw(1-t)$, $y=xwt$ & $x^2w$ & $E_2,E_3,J$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $F_1$ and $F_2$ are the parts of $F$ with $k^2$ and $D_2$. For them the denominator is
+$z\,uv(1-uv)[k^2-2\rho\,p_2\!\cdot\!k+M/z]$.
+
+\section{Result}
+
+Put $s=1-uv$, and $b_t=1-u+u(1-v)(1-t)$. In this notation Petermann's $\beta\alpha^{-1}$ is $b_t/s$.
+His $1-w(1-\beta\alpha^{-1})$ is $b_{wt}/s$. For the three cases of the table above,
+$c=wb_t/s$, $c=b_{wt}/s$, and $c=x\,b_{wt}/s$. His functions (2.4) are
+\begin{gather*}
+ T_z=\frac{s}{uts+zwv\,b_t^2},\qquad T'_z=\frac{ws}{utws+zv\,b_{wt}^2},\qquad T=T_1,\quad T'=T'_1,\\
+ T_j=\frac{wv\,s^3}{(utws+xv\,b_{wt}^2)^2},\qquad T'_j=\frac{wxs}{utws+xv\,b_{wt}^2}.
+\end{gather*}
+Inserting everything in \eqref{mu}, we find that $\mu$ is the sum of the integrals from $0$ to $1$
+over all parameters of
+\begin{align*}
+ \mu(A_1)&=(1-u^2)(1-c)\,T, & \mu(A_2)&=-(1-u)(1-t)ws\,T,\\
+ \mu(B)&=(1-u)s\,c(1-c)\,T, & \mu(D)&=-(1-u+u^2v(1-v))\,c(1-c)\,T',\\
+ \mu(E_1)&=-u(1-u)(1-c)\,T, & \mu(E_2)&=2u(1-u)\,c(1-c)\,T_j,\\
+ \mu(E_3)&=-u(1-u)\,T'_j, & \mu(J)&=-2h(u)\,c(1-c)\,T_j,\\
+ \mu(F_1)&=-u^2v(1-v)\,c(1-c)\,T'_z, & \mu(F_2)&=-u(1-u)v\,c(1-c)\,T_z,
+\end{align*}
+and of $\mu(H)$ below. These are the integrands (2.3) of~\cite{P}, where $v$ is replaced by $1-v$, except
+that $\mu(J)$ is printed there with a plus sign. The sign must be minus: $J$ and $E_2$ contain the same
+matrix $\gamma_\nu S_1\gamma_\mu S_2\gamma_\nu$, with the factors $2h(u)$ and $-2u(1-u)$, and
+$\mu(E_2)$ is positive. In (3.13) Petermann gives the lower bound $-1.26$ for the sum of $\mu(J)$ and $\mu(E_2)$. With the
+printed sign this sum would be positive, so the sign in (2.3) seems to be only a misprint.
+
+\paragraph{The term $H$.}
+The denominators are $k^2$, $D_1$, $D_2$, so $\Delta=c^2$, and $da\,db$ becomes $c\,dc$. The integral
+over $k$ gives $\pi^2\int_0^1 2c(1-c)\,c\,dc/c^2=\pi^2$. Therefore
+\[
+ \mu(H)=\int_0^1\frac{u\,h(u)}{u^2+\lam^2(1-u)}\,du
+ =-\frac12\ln\frac{\lam^2}{\kappa^2}-\frac54+o(1)\qquad(\lam\to0),
+\]
+because $\int_0^1u\,du/(u^2+\lam^2(1-u))=-\frac12\ln\lam^2+o(1)$ and
+$\int_0^1(1+\frac u2)\,du=\frac54$. This is $\mu(H)$ of (2.3).
+
+\paragraph{A check of the normalization.}
+The one-loop vertex with the same rules is
+\[
+ -\frac{\alpha}{4\pi^3}\int d^4k_E\,\frac{\gamma_\nu S_1\gamma_\mu S_2\gamma_\nu}{k^2D_1D_2}.
+\]
+The integral
+above gives $S=-\frac{\alpha}{4\pi}$, that is the moment $\frac{\alpha}{2\pi}$ of Schwinger.
+
+\section{Convergence and limits}
+
+This section is not checked by the script.
+
+\paragraph{Convergence at $\lam=0$.}
+Let $N(t)=[\,ut(1-t)w(1-u)v\,]^{-1/2}$. We have $b_{wt}\ge b_t\ge1-u$ and
+$b_{wt}\ge b_t\ge(1-t)s$, so $b_t/\sqrt s\ge[(1-u)(1-t)]^{1/2}$. With $A+B\ge2\sqrt{AB}$,
+\[
+ T_z\le\tfrac12z^{-1/2}N(t),\qquad T'_z\le\tfrac12z^{-1/2}N(t),\qquad
+ T'_j\le\tfrac12x^{1/2}N(t),
+\]
+and these bounds are integrable. For $T_j$ put $A=utw$ and $B=xv\,b_{wt}^2/s$, and use
+$B/(A+B)^2\le A^{-3/4}B^{-1/4}$:
+\[
+ c\,T_j=\frac{ws}{b_{wt}}\,\frac{B}{(A+B)^2}
+ \le w\,(utw)^{-3/4}(xv)^{-1/4}\,[(1-u)(1-t)]^{-3/4},
+\]
+which is integrable. Since $0\le c\le1$, all ten integrals converge absolutely.
+
+\paragraph{The limit $\lam\to0$.}
+The photon mass only adds positive terms to $\Delta$, and the numerators do not depend on it. So the
+integrands for $\lam>0$ are bounded by those for $\lam=0$, and the limit can be taken inside. Two
+points need a remark. In $D$ and $F_1$ the numerator contains $k^2$, and
+$k^2/(k^2+\lam^2)=1-\lam^2/(k^2+\lam^2)$. The correction is $\lam^2$ times an integral with four
+denominators. That integral is bounded as for $T_j$, with an additional factor $z^{-1/4}$ for $F_1$.
+In $H$ the integral over $k$ changes by $O(\lam)$, and $\lam\ln\lam\to0$.
+
+\paragraph{Large $k$.}
+The coefficient of $\gamma_\mu$ in \eqref{amp} diverges logarithmically. To define the integral,
+multiply the integrand by $L^2/(k^2+L^2)$, and let $L\to\infty$ in the magnetic part. This adds one
+Feynman parameter $x_0$ with the mass term $L^2x_0$ in $\Delta$. For the terms with three
+denominators there is no $l^2$ in the magnetic part, and
+$L^2\int dx_0\,S_0/(\Delta+L^2x_0)^2\to S_0/\Delta$. The bounds above allow us to exchange the
+limit with the other integrals. The terms with four denominators converge without this factor.
+
+\section{What is not shown here}
+
+The remaining step is the integration over the parameters. The result of Petermann in closed form is
+$-\frac{67}{24}+\frac{\pi^2}{18}+\frac{\pi^2}3\ln2-\frac12\zeta(3)$ plus the term with $\ln\lam^2$. We
+have only compared numerical values with it, in \url{checks/petermann_1958.py}. Diagram IId, which
+cancels the term with $\ln\lam^2$, is not treated.
+
+The steps in this note are proved by hand and by computer algebra. Only the statements that name a
+Lean theorem are proved in Lean.
+
+\begin{thebibliography}{9}
+\bibitem{KK} R.~Karplus and N.~M.~Kroll, \emph{Fourth-order corrections in quantum electrodynamics
+ and the magnetic moment of the electron}, Phys.\ Rev.\ \textbf{77}, 536 (1950).
+\bibitem{P} A.~Petermann, \emph{Fourth order magnetic moment of the electron}, Nucl.\ Phys.\
+ \textbf{5}, 677 (1958).
+\end{thebibliography}
+\end{document}
