@@ -258,8 +258,11 @@ values of the two parts.
 
 \section{What is not shown here}
 
-Nothing about IId is proved in Lean, except the constant $B$ of the vertex. The steps in this note are
-proved by hand and by computer algebra. The other diagrams of order $\alpha^2$ are not treated.
+The magnetic moment of IId is proved in Lean, from the corrected propagator (23) to the closed form.
+The theorem is \texttt{magneticMoment\_IId}. The sum with IIc is proved there too, in the theorem
+\texttt{magneticMoment\_IIc\_add\_IId}. The derivation of (23) from the Feynman rules, the constant in
+front of IId, and the equality of the two renormalization constants are proved only here, by hand and
+by computer algebra. The other diagrams of order $\alpha^2$ are not treated.
 
 \begin{thebibliography}{9}
 \bibitem{KK} R.~Karplus and N.~M.~Kroll, \emph{Fourth-order corrections in quantum electrodynamics

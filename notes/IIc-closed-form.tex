@@ -32,7 +32,8 @@ Here we do these integrals exactly. The result is
 \]
 where the part without the logarithm of the photon mass is $-0.5640209\ldots$ This is the result of
 Petermann (1957). It is not used in the calculation. The exact steps are checked by the script
-\url{checks/iic_closed_form.py}.
+\url{checks/iic_closed_form.py}. The last section describes a shorter way, which is the one of the proof
+in Lean.
 \end{abstract}
 
 \section{Reduction to two variables}
@@ -187,8 +188,60 @@ $\mu(A_1)$, in a note added in proof of \cite{P}, agrees with the first line.
 As a check that does not depend on the method, the script also integrates the functions of $\tau$ and
 $v$ from Section~1 numerically. All ten terms agree with the table to better than $10^{-17}$.
 
-\paragraph{What is not shown.} The term with $\ln\lam^2$ is cancelled by diagram IId, see
-\url{notes/IId.pdf}. Nothing in this note is proved in Lean.
+The term with $\ln\lam^2$ is cancelled by diagram IId, see \url{notes/IId.pdf}.
+
+\section{A shorter way, and the proof in Lean}
+
+The result is proved in Lean (\texttt{magneticMoment\_IIc}), starting from the amplitude and not from the
+list (2.3). The proof does not follow the sections above. It is shorter, because some terms are
+combined before the integration. In this section $v$ is the variable of Karplus and Kroll, which is
+$1-v$ in the sections above.
+
+\paragraph{Integration by parts.} The terms $F_1$ and $F_2$ come from the logarithm of the inner vertex.
+At fixed $k$, and with $\Lambda'=\Lambda_0$ at $v=0$,
+\[
+ \int_0^1\!\ln\frac{\Lambda'^2}{\Lambda_0^2}\,dv=\int_0^1\frac{1-v}{\Lambda'^2}\,
+ \frac{\partial\Lambda'^2}{\partial v}\,dv .
+\]
+So the integral over $z$ disappears, and $F$ has the same form as $B$ and $D$. The ten terms then fall
+into three groups: those with the propagators of the photon and of one electron, those with the photon
+and both electrons, and the one in which $k^2$ cancels the photon.
+
+\paragraph{The integrand.} Let $u,v$ belong to the inner loop and $U,y$ to the outer loop, all between $0$
+and $1$, and
+\[
+ c_0=1-\frac{yu(1-v)}{1-uv},\qquad c=Uc_0,\qquad \Delta=v(1-uv)c^2+Uyu .
+\]
+For $\lam\to0$ the moment without $\mu(H)$ is the integral over $u,v,U,y$ of
+\begin{align*}
+ &\frac{U(1-u)}\Delta\bigl[1-c-(1-uv)U(1-y)+(1-u)c(1-c)\bigr]-\frac{u(1-u)(1-y)U^2}\Delta\\
+ &-(2-4u+u^2)(1-y)U^2\,\frac{c(1-c)\,v(1-uv)}{\Delta^2}
+ -\bigl(1-u+u^2(1-v)^2\bigr)\,\frac{(1-y)\,c_0(1-c_0)}{v(1-uv)c_0^2+yu} .
+\end{align*}
+Its absolute value is at most a constant times $[u(1-u)v(1-v)Uy(1-y)]^{-1/2}$. The same bound holds for
+$0<\lam\le1$, so the limit $\lam\to0$ can be taken under the integral.
+
+\paragraph{Two variables.} We replace $y$ by $a$, then $v$ by $p$, and $U$ by $Y$, where
+\[
+ a=\frac{yu}{1-uv+yuv},\qquad v=\frac p{1-a(1-p)},\qquad Y=1-pU .
+\]
+Now $u$ runs from $a$ to $1$ and $p$ from $1-Y$ to $1$, and both integrals are elementary. What remains
+is a function of $a$ and $Y$ on the unit square. It is rational, except for the two logarithms $\ln a$
+and $\ln\frac{1-aY}{1-Y}$.
+
+\paragraph{One variable.} In the integral over $Y$ only one combination is not elementary,
+\[
+ \int_0^1\frac{1-a}{1-(1-a)Y}\,\ln\frac{1-aY}{1-Y}\,dY
+ =\mathrm{Li}_2(a)-\mathrm{Li}_2\Bigl(\frac{2a-1}a\Bigr).
+\]
+In the last integral most terms have a primitive that contains only $\ln a$, $\ln(1-a)$ and these two
+dilogarithms. They give $-\frac{37}{24}+\frac{\pi^2}{18}$. The rest is
+\[
+ \int_0^1\!da\,\Bigl\{-\frac16\,\frac{\ln^2a}{1-a}-\frac43\,\frac{\ln a\ln(1-a)}{1-a}
+ -\frac23\,\frac{\ln^2a-\ln^2(1-a)}{2a-1}\Bigr\}.
+\]
+The three integrals without the factors are $2\z$, $\z$ and $-\frac74\z-\frac{\pi^2}2\ln2$. So the rest is
+$\frac{\pi^2}3\ln2-\frac12\z$. With $\mu(H)=-\frac54-\frac12\ln(\lam^2/\kappa^2)$ we have the result again.
 
 \begin{thebibliography}{9}
 \bibitem{N1} \emph{Diagram IIc: from the amplitude of Karplus and Kroll to the parameter integrals of

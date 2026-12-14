@@ -246,8 +246,11 @@ The integration over the parameters is done in \url{notes/IIc-closed-form.pdf}. 
 $-\frac{67}{24}+\frac{\pi^2}{18}+\frac{\pi^2}3\ln2-\frac12\zeta(3)$ plus the term with $\ln\lam^2$, the
 result of Petermann. The term with $\ln\lam^2$ is cancelled by diagram IId, see \url{notes/IId.pdf}.
 
-The steps in this note are proved by hand and by computer algebra. Only the statements that name a
-Lean theorem are proved in Lean.
+The steps in this note are proved by hand and by computer algebra. In Lean the statements that name a
+Lean theorem are proved, and also the final value of the magnetic moment, together with the convergence
+and the limits (\texttt{magneticMoment\_IIc}). That proof combines some of the terms, and it does not
+contain the integrals of Petermann one by one. It is described at the end of
+\url{notes/IIc-closed-form.pdf}.
 
 \begin{thebibliography}{9}
 \bibitem{KK} R.~Karplus and N.~M.~Kroll, \emph{Fourth-order corrections in quantum electrodynamics

@@ -5,8 +5,9 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -->
 # QED-lean
 
-Lean 4 formalization of a step in the fourth-order calculation of the electron's magnetic moment:
-the amplitude of Feynman diagram IIc, Eq. (42) of Karplus and Kroll (1950) [KK].
+Lean 4 formalization of a part of the fourth-order calculation of the electron's magnetic moment:
+the amplitude of Feynman diagram IIc, Eq. (42) of Karplus and Kroll (1950) [KK], and the magnetic
+moments of the diagrams IIc and IId in closed form.
 
 The work answers item 1, "Diagrammatic starting point", of *The Mathematical Verification Challenge
 of Feynman Diagram IIc* by A. Unzicker and O. Consa (November 24, 2026). The item asks to derive the
@@ -29,6 +30,19 @@ We do not know whether the sign is only a misprint or was also used in the calcu
 correct sign is not new: it is in Eq. (2.2) of Petermann (1958) [P], who does not comment on the
 difference.
 
+With the corrected sign, the magnetic moments are, in units of $(\alpha/\pi)^2$ and for a small photon
+mass $\lambda$:
+
+| Diagram | Magnetic moment | Finite part |
+| --- | --- | --- |
+| IIc | $-\frac{67}{24}+\frac{\pi^2}{18}+\frac{\pi^2}{3}\ln 2-\frac12\zeta(3)-\frac12\ln\frac{\lambda^2}{\kappa^2}$ | −0.5640209… |
+| IId | $\frac{11}{24}-\frac{\pi^2}{18}+\frac12\ln\frac{\lambda^2}{\kappa^2}$ | −0.0899780… |
+| IIc + IId | $-\frac73+\frac{\pi^2}{3}\ln 2-\frac12\zeta(3)$ | −0.6539989… |
+
+All three values are proved in Lean. The value of IIc is the one of Petermann (1957), that of IId is
+Eq. (57) of [KK], and the sum is the one in item 4 of the challenge. None of the published values is
+used in the proofs.
+
 ## What is proved
 
 All theorems below are in the namespace `KarplusKroll`.
@@ -43,6 +57,12 @@ All theorems below are in the namespace `KarplusKroll`.
 | Diagram IIc gives the integrand of (42), corrected | (42) | `tendsto_diagramReg_dirac` | [DiracMatrices](KarplusKroll/DiracMatrices.lean) |
 | It does not give the integrand of (42) as printed | (42) | `not_tendsto_diagramReg_printed_dirac` | [DiracMatrices](KarplusKroll/DiracMatrices.lean) |
 | Prefactor of (42), from IIc and its mirror image | (34), (42) | `tendsto_amplitude_add_mirror_dirac` | [Prefactor](KarplusKroll/Prefactor.lean) |
+
+| Absolute convergence of the loop integral of IIc, with a regulator for the outer photon | (42) | `integrable_vertexIIc` | [IIcIntegrable](KarplusKroll/IIcIntegrable.lean) |
+| Magnetic moment of IIc in closed form | compare (61) | `magneticMoment_IIc_dirac` | [DiracMoment](KarplusKroll/DiracMoment.lean) |
+| Magnetic moment of IId as an integral over parameters | (43), (56) | `isMagneticMoment_IId` | [DiagramIId](KarplusKroll/DiagramIId.lean) |
+| Magnetic moment of IId in closed form | (57) | `magneticMoment_IId_dirac` | [DiracMoment](KarplusKroll/DiracMoment.lean) |
+| The sum is finite for $\lambda\to0$ | | `magneticMoment_IIc_add_IId_dirac` | [DiracMoment](KarplusKroll/DiracMoment.lean) |
 
 The theorems whose names end in `_dirac` are for the usual 4 × 4 Dirac matrices. Most results are
 first proved for any four matrices, or elements of an algebra, with
@@ -63,8 +83,20 @@ read the definitions in the files above. These are the choices made:
 - **Euclidean momenta.** The rotation $d^4k=i d^4k_E$ is part of the definitions and is not proved.
   The same holds for the $i\varepsilon$ prescription behind it.
 - **Frame.** The incoming electron of IIc is at rest. Loop momenta are real in the Euclidean sense.
-- **The outer integral over $k$ is not done.** The statements hold for every fixed $k$. The integral
-  itself diverges in the part proportional to $\gamma_\mu$.
+- **The outer integral over $k$.** The derivation of (42) from the Feynman rules holds for every fixed
+  $k$. For the magnetic moment the integral over $k$ is done. Its part proportional to $\gamma_\mu$
+  diverges, so the outer photon propagator is $1/(k^2+\lambda^2)-1/(k^2+L^2)$, and $L\to\infty$ is
+  taken in the magnetic moment only. The limit $M\to\infty$ for the inner loop is taken before the
+  integral over $k$, as in [KK].
+- **Magnetic moment.** It is defined by `IsMagneticMoment` in
+  [FormFactors](KarplusKroll/FormFactors.lean). The vertex between solutions of the Dirac equation is a
+  combination of $\gamma_\mu$, $\sigma_{\mu\nu}q_\nu$ and $q_\mu$, and the moment is the coefficient $F_2$
+  of the second one, first for $L\to\infty$ and then for $q\to0$. The electron momenta are $p_1=in$ and
+  $p_2=ie$ with real unit vectors $n$ and $e$ of Euclidean space, so both electrons are exactly on the
+  mass shell. `isMagneticMoment_unique_dirac` shows that this value is unique.
+- **Diagram IId** starts from (23), the renormalized correction to the electron propagator, as a
+  definition. Its derivation from the Feynman rules is in the note on IId, not in Lean. The same holds
+  for the constant in front of IId.
 - **Position space.** `positionIIc_eq` is proved for functions with a Fourier inversion formula, for
   example Schwartz functions, in place of the propagators. For the Feynman propagators themselves
   the position integrals are only formal, as they are in [KK]. The constant is then carried over to
@@ -74,20 +106,10 @@ read the definitions in the files above. These are the choices made:
   the momenta of the two electrons exchanged. This leaves the coefficients of $\gamma_\mu$ and of the
   magnetic-moment term $\sigma_{\mu\nu}(p_1-p_2)_\nu$ unchanged.
 
-**Not done in Lean:** the magnetic moment, and diagram IId. They are derived below by hand and
-computer algebra.
-
 ## The magnetic moment of IIc
 
-Starting from the corrected Eq. (42), the contribution of IIc in units of $(\alpha/\pi)^2$ is
-
-```math
--\frac{67}{24}+\frac{\pi^2}{18}+\frac{\pi^2}{3}\ln 2-\frac12\zeta(3)
--\frac12\ln\frac{\lambda^2}{\kappa^2}
-```
-
-The part without the photon mass is −0.5640209…, the result of Petermann (1957). His result is not
-used in the derivation. There are two steps.
+Besides the proof in Lean there is a derivation by hand and computer algebra, in two notes. It starts
+from the corrected Eq. (42), and shows how the terms correspond to those of Petermann.
 
 **1. From (42) to integrals over parameters.** The note
 [`notes/IIc-parameter-integrals.pdf`](notes/IIc-parameter-integrals.pdf) does the Dirac algebra and
@@ -100,30 +122,28 @@ algebra is checked exactly by [`iic_to_petermann.py`](checks/iic_to_petermann.py
 The calculation is done by [`iic_closed_form.py`](checks/iic_closed_form.py), which also compares each
 term with a numerical integration.
 
+The proof in Lean follows a shorter way, which is described at the end of the second note. The
+logarithm in (42) is first integrated by parts. The ten integrals then combine into three groups, and the
+last integral is almost elementary.
+
+| Step in Lean | File |
+| --- | --- |
+| Definition of the vertex, and reduction to simple loop integrals | [IIcVertex](KarplusKroll/IIcVertex.lean), [IIcAlgebra](KarplusKroll/IIcAlgebra.lean) |
+| Magnetic parts of the loop integrals | [IIcSimpleTerms](KarplusKroll/IIcSimpleTerms.lean), [IIcPairTerms](KarplusKroll/IIcPairTerms.lean), [IIcRegulator](KarplusKroll/IIcRegulator.lean) |
+| The moment for a photon mass $\lambda>0$ | [IIcMoment](KarplusKroll/IIcMoment.lean) |
+| The limit $\lambda\to0$ | [IIcBounds](KarplusKroll/IIcBounds.lean), [IIcLimit](KarplusKroll/IIcLimit.lean) |
+| The integral over the parameters | [IIcReduction](KarplusKroll/IIcReduction.lean), [IIcInnerIntegral](KarplusKroll/IIcInnerIntegral.lean), [IIcLastIntegral](KarplusKroll/IIcLastIntegral.lean) |
+
 ## Diagram IId and the sum
 
 Diagram IId has a self-energy on the electron line in place of the corrected photon vertex. The note
-[`notes/IId.pdf`](notes/IId.pdf) derives it from the Feynman rules to the closed form, which is
-
-```math
-\frac{11}{24}-\frac{\pi^2}{18}+\frac12\ln\frac{\lambda^2}{\kappa^2}
-```
-
-This is Eq. (57) of [KK]. The steps published there, (22), (43) and (54)–(57), are confirmed; in (43)
+[`notes/IId.pdf`](notes/IId.pdf) derives it from the Feynman rules to the closed form, Eq. (57) of [KK].
+In Lean the steps from (23) to (57) are proved. The steps published there, (22), (43) and (54)–(57), are confirmed; in (43)
 one momentum is misprinted, $p_1-k$ instead of $p_2-k$. The infrared terms of IIc and IId cancel
-already in the integrand, and the sum is
-
-```math
-\text{IIc}+\text{IId}=-\frac73+\frac{\pi^2}{3}\ln 2-\frac12\zeta(3)=-0.6539989636\ldots
-```
-
-as in item 4 of the challenge. For this the vertex in IIc and the self-energy in IId must be
+already in the integrand. For this the vertex in IIc and the self-energy in IId must be
 renormalized with the same constant. The note shows that they are, at every value of the regulator. It
 also explains which conventions fix the separate values of IIc and IId, but do not change the sum. The
 calculation is done by [`iid.py`](checks/iid.py).
-
-The magnetic moments of IIc and IId are not formalized in Lean. Convergence and limits are proved by
-hand in the notes.
 
 ## Numerical checks
 
@@ -169,12 +189,12 @@ and [TauCeti](https://github.com/TauCetiProject/TauCeti) are fixed in the reposi
 axioms a theorem uses, put this in a file `Test.lean` and run `lake env lean Test.lean`:
 
 ```lean
-import KarplusKroll.Prefactor
+import KarplusKroll.DiracMoment
 
-#print axioms KarplusKroll.tendsto_amplitude_add_mirror_dirac
+#print axioms KarplusKroll.magneticMoment_IIc_dirac
 ```
 
-General results on integrals that are missing in Mathlib are in [`ForMathlib/`](ForMathlib/).
+General results on integrals and polylogarithms that are missing in Mathlib are in [`ForMathlib/`](ForMathlib/).
 
 ## References
 
