@@ -1,0 +1,272 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\newcommand{\lam}{\lambda}
+\newcommand{\sq}{\sigma_{\mu\nu}q_\nu}
+\newcommand{\Li}{\operatorname{Li}}
+
+\title{Diagram IId, and the sum IIc + IId}
+\author{Ralf Stephan\\ in collaboration with Claude Code}
+\date{14 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In diagram IId the one-loop vertex contains an electron line with a self-energy. We derive its
+contribution to the magnetic moment of the electron, from the Feynman rules to the closed form. In
+units of $(\alpha/\pi)^2$ it is
+\[
+ \mu^{\rm IId}=\frac{11}{24}-\frac{\pi^2}{18}+\frac12\ln\frac{\lam^2}{\kappa^2},
+\]
+as Karplus and Kroll~\cite{KK} found in 1950. Their value is not used. The infrared term cancels the
+one of diagram IIc~\cite{N1,N2}. The sum is
+\[
+ \mu^{\rm IIc}+\mu^{\rm IId}=-\frac73+\frac{\pi^2}3\ln2-\frac12\zeta(3)=-0.6539989636\ldots
+\]
+The algebra and the integrals are checked exactly by the script \url{checks/iid.py}.
+\end{abstract}
+
+\section{The self-energy}
+
+We use the conventions of~\cite{KK} with $\kappa=1$, as in~\cite{N1}: $p^2=\mathbf p^2-p_0^2$, and
+$\gamma_\mu\gamma_\nu+\gamma_\nu\gamma_\mu=2\delta_{\mu\nu}$. Equation numbers refer to~\cite{KK}. Put
+\[
+ P=i\gamma\!\cdot\!p+1,\qquad Y=p^2+1=-P(P-2),\qquad
+ S(p)=\frac{i\gamma\!\cdot\!p-1}{p^2+1}=-\frac1P .
+\]
+On the mass shell $P\psi=0$.
+
+\paragraph{The rule.}
+In~\cite{N1} the one-loop vertex is
+$-\frac{\alpha}{4\pi^3}\int d^4k_E\,\gamma_\nu S(p_1-k)\gamma_\mu S(p_2-k)\gamma_\nu/(k^2+\lam^2)$.
+The same rules give the propagator $S+S\Sigma S$ with
+\[
+ \Sigma(p)=-\frac{\alpha}{4\pi^3}\int d^4k_E\,\frac{\gamma_\nu S(p-k)\gamma_\nu}{k^2+\lam^2},
+\]
+which is (15). The signs of the two agree: since $\partial S/\partial p_\mu=S\,i\gamma_\mu S$, the
+vertex at zero momentum transfer is $-i\,\partial\Sigma/\partial p_\mu$.
+
+\paragraph{One loop.}
+As in the vertex, we subtract the same expression with a large photon mass $M$ (Pauli--Villars).
+We have $\gamma_\nu(i\gamma\!\cdot\!p-1)\gamma_\nu=-2(i\gamma\!\cdot\!p+2)$. With a Feynman parameter
+$u$ for the electron and $1-u$ for the photon, and after the shift $k\to k+up$, the denominator is
+$(k^2+\Lambda^2)^2$, where
+\[
+ \Lambda^2=\Lambda_0^2+u(1-u)\,Y,\qquad \Lambda_0^2=u^2+\lam^2(1-u).
+\]
+The difference of the two photon masses converges absolutely, so the shift is allowed, and
+\[
+ \Sigma=\frac{\alpha}{2\pi}f(P),\qquad
+ f(P)=\int_0^1\!du\,\bigl[P(1-u)+1+u\bigr]\ln\frac{\Lambda_M^2}{\Lambda^2},
+\]
+where $\Lambda_M^2$ is $\Lambda^2$ with $M$ in place of $\lam$.
+
+\paragraph{Renormalization.}
+$f(0)$ is the shift of the mass. The term $Pf'(0)$ gives
+$S\,\frac{\alpha}{2\pi}Pf'(0)\,S=-\frac{\alpha}{2\pi}f'(0)\,S$, a multiple of the propagator. It is
+renormalization. With
+$\ln(\Lambda^2/\Lambda_0^2)=\int_0^1dz\,u(1-u)Y/(\Lambda_0^2+u(1-u)Yz)$ and $dY/dP=2$ at $P=0$, the
+rest for $M\to\infty$ is
+\begin{equation}\label{rest}
+ f(P)-f(0)-Pf'(0)=P^2\!\int_0^1\!\!u(1-u)\,du\int_0^1\!\!dz\,
+ \frac{(i\gamma\!\cdot\!p-1)(1-u)R+1+u}{\Lambda_0^2+u(1-u)\,Y z},
+\end{equation}
+where
+\[
+ R=1-\frac{2u(1+u)z}{\Lambda_0^2} .
+\]
+The integrands of both sides are equal for every $u$ and $z$. This is the last term of (22). Since
+$S=-1/P$, the factor $P^2$ cancels the two propagators. So the propagator in IId is replaced by
+$\frac{\alpha}{2\pi}$ times the integral in \eqref{rest}, as in (23).
+
+\paragraph{The same constant as in IIc.}
+The constants subtracted from the vertex and from the self-energy must be the same. At every value of the
+regulator $M$ they are. For the self-energy it is
+\[
+ B=f'(0)=\int_0^1\!du\,\Bigl\{(1-u)\ln\frac{\Lambda_{0,M}^2}{\Lambda_0^2}
+ -2u(1-u^2)\Bigl(\frac1{\Lambda_0^2}-\frac1{\Lambda_{0,M}^2}\Bigr)\Bigr\},
+\]
+and for the vertex (in Lean: \texttt{renormB} and \texttt{spinor\_vertexReg\_onShell})
+\[
+ B=\int_0^1\!u\,du\,\Bigl\{\ln\frac{\Lambda_{0,M}^2}{\Lambda_0^2}
+ -2h(u)\Bigl(\frac1{\Lambda_0^2}-\frac1{\Lambda_{0,M}^2}\Bigr)\Bigr\},\qquad h(u)=1-u-\tfrac12u^2 .
+\]
+For each photon mass the integrands differ by a total derivative,
+\[
+ -(1-2u)\ln\Lambda_0^2-\frac{2u\,[\,1-u^2-h(u)\,]}{\Lambda_0^2}
+ =\frac{d}{du}\Bigl\{-u(1-u)\ln\Lambda_0^2-\tfrac12u^2\Bigr\}.
+\]
+Its integral $-\frac12$ does not depend on the mass and drops out of the difference. This is the Ward
+identity for the constants.
+
+\section{The magnetic moment}
+
+IId has a mirror image, with the self-energy on the other electron line. It gives the same moment.
+With the factor 2, and the notation $S_j=i\gamma\!\cdot\!(p_j-k)-1$, $D_j=(p_j-k)^2+1$ of~\cite{N1}, the
+amplitude divided by the Dirac vertex is
+\begin{equation}\label{amp}
+ -\Bigl(\frac\alpha\pi\Bigr)^{\!2}\frac1{4\pi^2}\int\!\frac{d^4k_E}{(k^2+\lam^2)D_1}
+ \int_0^1\!\!u(1-u)\,du\int_0^1\!\!dz\;
+ \frac{\gamma_\nu S_1\gamma_\mu\,[S_2(1-u)R+1+u]\,\gamma_\nu}{\Lambda_0^2+u(1-u)z\,D_2}.
+\end{equation}
+This is (43), except that there the second numerator is printed with $p_1-k$ in place of $p_2-k$. It is
+only a misprint, because in the next step (54) the momentum is correct.
+
+We write the last denominator as $u(1-u)z\,(D_2+m_z^2)$, $m_z^2=\Lambda_0^2/(u(1-u)z)$, and combine
+the three denominators with the weights $vw$ for $D_1$, $v(1-w)$ for $D_2+m_z^2$ and $1-v$ for the
+photon. Then $k=vw\,p_1+v(1-w)\,p_2+l$, the sum of the two coefficients is $v$, and the
+denominator is $l^2+\Delta$ with
+\[
+ \Delta=v^2+\lam^2(1-v)+v(1-w)\,m_z^2+O(q^2).
+\]
+The magnetic parts of the two matrices are known from~\cite{N1}:
+\[
+ [\gamma_\nu S_1\gamma_\mu S_2\gamma_\nu]=2v(1-v),\qquad
+ [\gamma_\nu S_1\gamma_\mu\gamma_\nu]=-2(1-v).
+\]
+They contain no $l^2$. With $2\int d^4l\,(l^2+\Delta)^{-3}=\pi^2/\Delta$, and the moment $-2S$ for a
+term $S\,\sq$, the result in units of $(\alpha/\pi)^2$ is the integral from $0$ to $1$ over $u,z,v,w$ of
+\begin{equation}\label{mom}
+ u(1-u)\,v(1-v)\,\frac{v(1-u)R-(1+u)}{[v^2+\lam^2(1-v)]\,u(1-u)z+v(1-w)\Lambda_0^2} .
+\end{equation}
+This is (56). The relations (55), from which Karplus and Kroll obtain it, are also confirmed by the
+script.
+
+\section{The infrared term}
+
+Let $N$ be the denominator in \eqref{mom}, and $V=v^2+\lam^2(1-v)$. The only factor that is
+singular for $\lam\to0$ is $1/\Lambda_0^2$ in $R$. It comes with a factor $z$, and
+$z\,u(1-u)V=N-v(1-w)\Lambda_0^2$. So the singular part does not depend on $z$ and $w$, and
+\eqref{mom} is equal to
+\begin{equation}\label{split}
+ -2(1-u^2)(1-v)\,\frac{u}{\Lambda_0^2}\,\frac{v^2}{V}
+ +\frac{u(1-u)\,v(1-v)}{N}\Bigl\{2(1+u)(1-w)\frac{v^2}{V}+v(1-u)-(1+u)\Bigr\}.
+\end{equation}
+The first term gives, with $\int_0^12(1-v)\,dv=1$,
+\[
+ -\int_0^1\frac{u(1-u^2)}{u^2+\lam^2(1-u)}\,du=\frac12\ln\frac{\lam^2}{\kappa^2}+\frac12+o(1)
+ \qquad(\lam\to0).
+\]
+In the second term we can set $\lam=0$.
+
+\paragraph{Limits.}
+These estimates are not checked by the script. We have $V\ge v^2$ and $\Lambda_0^2\ge u^2$, so
+the second term in \eqref{split} is bounded for all $\lam$ by
+\[
+ \frac{4(1-u)}{v(1-u)z+u(1-w)}\le 2\Bigl(\frac{1-u}{vzu(1-w)}\Bigr)^{1/2},
+\]
+which is integrable. In the first term, $1-v^2/V\le\lam^2/V$, and its integral over $v$ is
+$O(\lam)$. The product with $\ln\lam$ vanishes in the limit. The integral over $k$ in
+\eqref{amp} diverges only in the coefficient of $\gamma_\mu$. The magnetic part is defined with a
+cut-off factor in $k$, as in~\cite{N1}, and for the same reason the cut-off can be removed in the integrand.
+
+\section{The remaining integral}
+
+For $\lam=0$ the second term in \eqref{split} is, with $w$ in place of $1-w$,
+\[
+ (1-u)(1-v)\,\frac{(1+u)(2w-1)+v(1-u)}{v(1-u)z+uw} .
+\]
+Replace $v$ by $x=u/(u+v(1-u))$. Then $0<u<x<1$, and the integrand becomes
+\[
+ \frac1{x^2}\;\frac{x-u}{1-u}\;\frac{(1+u)(2w-1)+\frac{1-x}xu}{(1-x)z+xw} .
+\]
+The integrals over $z$, $w$ and $u$ are elementary:
+\begin{align*}
+ \int_0^1\!\!\int_0^1\!\frac{dz\,dw}{(1-x)z+xw}&=-\frac{(1-x)\ln(1-x)+x\ln x}{x(1-x)},\\
+ \int_0^1\!\!\int_0^1\!\frac{w\,dz\,dw}{(1-x)z+xw}
+ &=\frac1{2(1-x)}\Bigl[-\ln x+\frac{1-x}x+\Bigl(\frac{1-x}x\Bigr)^{\!2}\ln(1-x)\Bigr],\\
+ \int_0^x\frac{x-u}{1-u}\,du&=x+(1-x)\ln(1-x),\\
+ \int_0^x\frac{u(x-u)}{1-u}\,du&=x-\tfrac12x^2+(1-x)\ln(1-x).
+\end{align*}
+One integral remains. Its integrand is
+\begin{equation}\label{one}
+ \frac{1-x^2}{x^4}\ln^2(1-x)-\frac{1-x}{x^3}\ln x\ln(1-x)-\frac{2-x}{2x^2}\ln x
+ +\frac{6-2x-x^2}{2x^3}\ln(1-x)+\frac{4-x}{2x^2} .
+\end{equation}
+A primitive of \eqref{one} is
+\begin{equation}\label{prim}
+ \begin{aligned}
+ G(x)={}&\frac{(1-x)^2}{2x^2}\ln x\ln(1-x)+\frac{2-3x}{4x}\ln x-\frac{(1-x)^2(1+2x)}{3x^3}\ln^2(1-x)\\
+ &-\frac{(1-x)(11+3x)}{12x^2}\ln(1-x)-\frac7{12x}-\frac13\Li_2(x),
+ \end{aligned}
+\end{equation}
+which is checked by differentiation, with $\Li_2'(x)=-\ln(1-x)/x$. At the end points
+\[
+ G(1)=-\frac7{12}-\frac{\pi^2}{18},\qquad \lim_{x\to0}G(x)=-\frac{13}{24} .
+\]
+For the second one, insert the power series of $\ln(1-x)$. All negative powers of $x$, and the term with
+$\ln x$ alone, cancel. The integral is $G(1)-G(0)=-\frac1{24}-\frac{\pi^2}{18}$. Together with
+the $\frac12$ from the infrared term,
+\[
+ \mu^{\rm IId}=\frac{11}{24}-\frac{\pi^2}{18}+\frac12\ln\frac{\lam^2}{\kappa^2}
+ =-0.0899780\ldots+\frac12\ln\frac{\lam^2}{\kappa^2},
+\]
+which is (57).
+
+\paragraph{Numerical check.}
+The script integrates \eqref{mom} numerically for 16 photon masses between $0.1$ and $0.004$ and
+extrapolates to $\lam=0$, without using \eqref{split}. The result is $-0.089978$ after the logarithm
+is subtracted.
+
+\section{The sum with IIc}
+
+In~\cite{N1} the only term of IIc with an infrared divergence is
+$\mu(H)=\int_0^1u\,h(u)\,du/\Lambda_0^2$. Here it is the first term of \eqref{split}. In both, $\lam$ is
+the mass of the photon of the inner loop, and $u$ is the same parameter in the same $\Lambda_0^2$. So the two
+terms can be added before the integration:
+\[
+ \int_0^1\frac{u\,[\,h(u)-(1-u^2)\,]}{\Lambda_0^2}\,du
+ =\int_0^1\frac{-u^2(1-\frac12u)}{u^2+\lam^2(1-u)}\,du\;\longrightarrow\;-\frac34 .
+\]
+The divergence cancels in the integrand, at $u=0$, and not only in the final result. With the closed form
+of IIc from~\cite{N2},
+\[
+ \mu^{\rm IIc}+\mu^{\rm IId}
+ =\Bigl(-\frac{67}{24}+\frac{\pi^2}{18}+\frac{\pi^2}3\ln2-\frac12\zeta(3)\Bigr)
+ +\Bigl(\frac{11}{24}-\frac{\pi^2}{18}\Bigr)
+ =-\frac73+\frac{\pi^2}3\ln2-\frac12\zeta(3).
+\]
+
+\paragraph{How the sum is divided between IIc and IId.}
+The two finite parts depend on conventions, and the sum depends on fewer of them.
+\begin{itemize}
+\item \emph{The renormalization constant.} Suppose that $B+\delta$ is subtracted instead of $B$, with
+ the same number $\delta$ in the vertex and in the self-energy. Each of the two graphs of IIc changes by
+ $-\frac\alpha{2\pi}\delta$ times the one-loop moment $\frac\alpha{2\pi}$, and each of the two graphs of
+ IId by the opposite amount. So IIc changes by $-\frac\delta2$ and IId by $+\frac\delta2$ in units of
+ $(\alpha/\pi)^2$. The sum does not change. The infrared terms are of this kind: for $\lam\to0$ the
+ constant $B$ contains $\ln\lam^2$.
+\item \emph{The photon mass.} The finite part of each diagram is what remains when
+ $\mp\frac12\ln(\lam^2/\kappa^2)$ is taken away. If another scale is used in the logarithm, the finite
+ parts change by opposite amounts.
+\item \emph{The gauge.} Everything here is in Feynman gauge.
+\end{itemize}
+Here $B$ is fixed by the electron on the mass shell, as in~\cite{KK}. This choice gives the historical
+values of the two parts.
+
+\section{What is not shown here}
+
+Nothing about IId is proved in Lean, except the constant $B$ of the vertex. The steps in this note are
+proved by hand and by computer algebra. The other diagrams of order $\alpha^2$ are not treated.
+
+\begin{thebibliography}{9}
+\bibitem{KK} R.~Karplus and N.~M.~Kroll, \emph{Fourth-order corrections in quantum electrodynamics
+ and the magnetic moment of the electron}, Phys.\ Rev.\ \textbf{77}, 536 (1950).
+\bibitem{N1} \emph{Diagram IIc: from the amplitude of Karplus and Kroll to the parameter integrals of
+ Petermann}, \url{notes/IIc-parameter-integrals.pdf} in this repository.
+\bibitem{N2} \emph{Diagram IIc: the parameter integrals in closed form},
+ \url{notes/IIc-closed-form.pdf} in this repository.
+\end{thebibliography}
+\end{document}

@@ -74,9 +74,8 @@ read the definitions in the files above. These are the choices made:
   the momenta of the two electrons exchanged. This leaves the coefficients of $\gamma_\mu$ and of the
   magnetic-moment term $\sigma_{\mu\nu}(p_1-p_2)_\nu$ unchanged.
 
-**Not done in Lean:** the magnetic moment. It is derived below by hand and computer algebra.
-**Not done at all:** diagram IId, and with it the cancellation of the infrared terms (item 4 of the
-challenge).
+**Not done in Lean:** the magnetic moment, and diagram IId. They are derived below by hand and
+computer algebra.
 
 ## The magnetic moment of IIc
 
@@ -101,16 +100,40 @@ algebra is checked exactly by [`iic_to_petermann.py`](checks/iic_to_petermann.py
 The calculation is done by [`iic_closed_form.py`](checks/iic_closed_form.py), which also compares each
 term with a numerical integration.
 
-This part is not formalized in Lean. Convergence and limits are proved by hand in the notes.
+## Diagram IId and the sum
+
+Diagram IId has a self-energy on the electron line in place of the corrected photon vertex. The note
+[`notes/IId.pdf`](notes/IId.pdf) derives it from the Feynman rules to the closed form, which is
+
+```math
+\frac{11}{24}-\frac{\pi^2}{18}+\frac12\ln\frac{\lambda^2}{\kappa^2}
+```
+
+This is Eq. (57) of [KK]. The steps published there, (22), (43) and (54)–(57), are confirmed; in (43)
+one momentum is misprinted, $p_1-k$ instead of $p_2-k$. The infrared terms of IIc and IId cancel
+already in the integrand, and the sum is
+
+```math
+\text{IIc}+\text{IId}=-\frac73+\frac{\pi^2}{3}\ln 2-\frac12\zeta(3)=-0.6539989636\ldots
+```
+
+as in item 4 of the challenge. For this the vertex in IIc and the self-energy in IId must be
+renormalized with the same constant. The note shows that they are, at every value of the regulator. It
+also explains which conventions fix the separate values of IIc and IId, but do not change the sum. The
+calculation is done by [`iid.py`](checks/iid.py).
+
+The magnetic moments of IIc and IId are not formalized in Lean. Convergence and limits are proved by
+hand in the notes.
 
 ## Numerical checks
 
 The scripts in [`checks/`](checks/) are independent of the Lean code. They are numerical or symbolic
 checks, not proofs. They need Python with NumPy, SymPy and mpmath, and each takes about a minute or less.
 
-- [`iic_to_petermann.py`](checks/iic_to_petermann.py) and
-  [`iic_closed_form.py`](checks/iic_closed_form.py) are the exact symbolic calculations described
-  above.
+- [`iic_to_petermann.py`](checks/iic_to_petermann.py),
+  [`iic_closed_form.py`](checks/iic_closed_form.py) and [`iid.py`](checks/iid.py) are the exact
+  symbolic calculations described above. The first and the third use the Dirac algebra in
+  [`dirac.py`](checks/dirac.py).
 - [`moment_IIc.py`](checks/moment_IIc.py) computes the magnetic moment from (42), without using any
   published value. The table gives the result in units of $(\alpha/\pi)^2$, without the infrared term
   $-\tfrac12\ln(\lambda^2/\kappa^2)$.
