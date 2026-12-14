@@ -127,7 +127,7 @@ private lemma integral_paramBox (hN : N₁ ≠ 0) (hl : 0 < lam) (hL : lam ≤ L
   ring
 
 /-- The magnetic part of the outer loop for a fixed denominator. -/
-private lemma hasMagneticPart_outerRes [CompleteSpace A] (hN : N₁ ≠ 0) (hl : 0 < lam)
+lemma hasMagneticPart_outerRes [CompleteSpace A] (hN : N₁ ≠ 0) (hl : 0 < lam)
     (hL : lam ≤ L) (hM : 0 < M) {Num : Fin 4 → QuadPoly A} {g : ℝ × ℝ → ℂ} (hg : Continuous g)
     (hv : ∀ q ∈ unitSq, HasMagneticPart γ n
       (fun μ => (Num μ).eval fun i => I * outerN N₁ N₂ q.1 q.2 i) (g q))
