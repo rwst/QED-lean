@@ -157,7 +157,8 @@ private lemma le_norm_denom (D : ℂ) (r : ℝ) :
   rw [this]
   nlinarith [min_le_left 1 D.re, min_le_right 1 D.re, sq_nonneg r]
 
-private lemma integrable_one_add_norm_sq_inv_pow {n : ℕ} (hn : 2 < n) :
+/-- `(1 + ‖x‖²)⁻ⁿ` is integrable over `ℝ⁴` for `n > 2`. -/
+lemma integrable_one_add_norm_sq_inv_pow {n : ℕ} (hn : 2 < n) :
     Integrable fun x : EuclideanSpace ℝ (Fin 4) => ((1 + ‖x‖ ^ 2) ^ n)⁻¹ := by
   have h := integrable_rpow_neg_one_add_norm_sq (E := EuclideanSpace ℝ (Fin 4)) (μ := volume)
     (r := 2 * n) (by rw [finrank_four]; have : (2:ℝ) < n := by exact_mod_cast hn
