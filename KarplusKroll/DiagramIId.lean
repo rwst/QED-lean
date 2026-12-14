@@ -77,7 +77,7 @@ momentum `p₁ = i n` and `p₂` at rest, for `κ = 1`. The outer photon has the
 
 /-! ## The integrand as a quadratic polynomial over denominators -/
 
-private lemma dot_extMom_sub {n : E4} (hn : ‖n‖ = 1) (k : E4) :
+lemma dot_extMom_sub {n : E4} (hn : ‖n‖ = 1) (k : E4) :
     dot (extMom n - fun i => (k i : ℂ)) (extMom n - fun i => (k i : ℂ)) + 1 = shiftDen n 0 k := by
   have h1 := dot_extMom hn
   have h2 := dot_ofReal n k
@@ -88,7 +88,7 @@ private lemma dot_extMom_sub {n : E4} (hn : ‖n‖ = 1) (k : E4) :
   push_cast
   linear_combination h1
 
-private lemma mom_neg (k : E4) : mom 1 (-k) = extMom restVec - fun i => (k i : ℂ) := by
+lemma mom_neg (k : E4) : mom 1 (-k) = extMom restVec - fun i => (k i : ℂ) := by
   rw [extMom_restVec]; funext i; simp [mom]; ring
 
 /-- The mass term of the inner denominator. -/
@@ -250,7 +250,7 @@ private lemma massIId_pos {lam : ℝ} (hl : 0 < lam) {p : ℝ × ℝ}
   have h2 := hp.1.1; have h3 := hp.2.1; have h4 : 0 < 1 - p.1 := by linarith [hp.1.2]
   rw [massIId]; positivity
 
-private lemma continuous_electronNum (n : E4) :
+lemma continuous_electronNum (n : E4) :
     Continuous fun k : E4 => electronNum γ 1 (extMom n - fun i => (k i : ℂ)) := by
   simp only [electronNum_extMom_sub]; fun_prop
 

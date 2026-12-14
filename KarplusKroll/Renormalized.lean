@@ -45,7 +45,7 @@ for the photon masses `lam` and `M`. -/
 /-! ## The logarithm in (32) -/
 
 /-- The integral over `z` in (32) is a logarithm. -/
-private lemma integral_segment_inv {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) :
+lemma integral_segment_inv {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) :
     (y - x) * ∫ z in (0:ℝ)..1, (x + (y - x) * z)⁻¹ = log y - log x := by
   have hpos : ∀ z ∈ uIcc (0:ℝ) 1, 0 < (x + (y - x) * z).re := fun z hz => by
     rw [uIcc_of_le zero_le_one] at hz

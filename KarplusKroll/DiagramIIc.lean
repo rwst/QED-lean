@@ -63,7 +63,7 @@ is `s = -1`. -/
 variable [CompleteSpace A]
 
 /-- The electron line in front of the parameter integrals. -/
-private lemma integrand42_eq (hκ : 0 < κ) (hl : 0 < lam) (s : ℂ) (p₁ : Fin 4 → ℂ) (k : E4)
+lemma integrand42_eq (hκ : 0 < κ) (hl : 0 < lam) (s : ℂ) (p₁ : Fin 4 → ℂ) (k : E4)
     (μ : Fin 4) : integrand42 γ s κ lam p₁ k μ = ((‖k‖ ^ 2 + lam ^ 2 : ℝ) : ℂ)⁻¹ •
       ∑ ν, electronLine γ κ p₁ k μ ν
         * ∫ u in (0:ℝ)..1, ∫ v in (0:ℝ)..1, (u : ℂ) • bracket γ s κ lam (-k) 0 ν u v := by
