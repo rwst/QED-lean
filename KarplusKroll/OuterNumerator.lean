@@ -88,7 +88,7 @@ include h hn
 
 omit h hn in
 /-- A matrix between on-shell spinors that is a combination of `γ_μ`, `n_μ` and `e_μ`. -/
-private lemma hasMagneticPart_of {V : Fin 4 → A} {f a b : ℂ}
+lemma hasMagneticPart_of {V : Fin 4 → A} {f a b : ℂ}
     (hV : ∀ μ, shellProj γ n * V μ * shellProj γ restVec
       = shellProj γ n * (f • γ μ + (a * n μ + b * restVec μ) • 1) * shellProj γ restVec) :
     HasMagneticPart γ n V ((a + b) / 2) :=
