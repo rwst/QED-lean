@@ -88,17 +88,18 @@ private lemma integrand42_eq (hκ : 0 < κ) (hl : 0 < lam) (s : ℂ) (p₁ : Fin
   simp only [intervalIntegral.integral_of_le zero_le_one, integral_Icc_eq_integral_Ioc,
     Finset.smul_sum, mul_smul_comm]
 
-/-- **Karplus–Kroll (42) from the Feynman rules**, at fixed outer photon momentum `k ≠ 0`. When the
+/-- **Karplus–Kroll (42) from the Feynman rules**, at fixed outer photon momentum `k`. When the
 regulator of the renormalized inner vertex is removed, diagram IIc becomes `-1/2π` times the
-integrand of (42) with the corrected sign in (31). -/
+integrand of (42) with the corrected sign in (31). For `k = 0` the statement has no content, since
+the propagator of momentum `p₂ - k` is then on shell and both sides are `0` by convention. -/
 theorem tendsto_diagramReg (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < lam) (p₁ : Fin 4 → ℂ)
-    {k : E4} (hk : k ≠ 0) (μ : Fin 4) :
+    (k : E4) (μ : Fin 4) :
     Tendsto (fun M => diagramReg γ κ lam M p₁ k μ) atTop
       (𝓝 ((-(1 / (2 * Real.pi)) : ℂ) • integrand42 γ (-1) κ lam p₁ k μ)) := by
   rw [integrand42_eq hκ hl, smul_comm]
   simp only [Finset.smul_sum (r := (-(1 / (2 * Real.pi)) : ℂ)), ← mul_smul_comm]
   exact (tendsto_finsetSum _ fun ν _ =>
-    (tendsto_vertexReg_sub h hκ hl (neg_ne_zero.2 hk) ν).const_mul _).const_smul _
+    (tendsto_vertexReg_sub h hκ hl (-k) 0 ν).const_mul _).const_smul _
 
 /-! ## The sign in the integrand of (42) -/
 
@@ -167,27 +168,6 @@ private lemma spinor_outer (h : EuclideanGamma γ) {k : E4} (hk3 : k 3 = 0) {ψ'
   simp only [I_sq, show I ^ 4 = 1 from I_pow_four]
   ring
 
-omit [CompleteSpace A] in
-/-- On solutions of the Dirac equation at rest, `γ₄ ψ = ψ`. -/
-private lemma gamma_three_mul (hκ : 0 < κ) {ψ : A}
-    (hψ : (I • slash γ (mom κ 0) + (κ : ℂ) • 1) * ψ = 0) : γ 3 * ψ = ψ := by
-  have hs : slash γ (mom κ 0) = (I * κ) • γ 3 := by simp [slash, mom]
-  have e : (κ : ℂ) • (ψ - γ 3 * ψ) = 0 := by
-    rw [← hψ, hs, smul_smul, ← mul_assoc, I_mul_I, add_mul, smul_mul_assoc, smul_mul_assoc, one_mul]
-    module
-  have hκ' : (κ : ℂ) ≠ 0 := ofReal_ne_zero.2 hκ.ne'
-  exact (sub_eq_zero.1 ((smul_eq_zero.1 e).resolve_left hκ')).symm
-
-omit [CompleteSpace A] in
-private lemma mul_gamma_three (hκ : 0 < κ) {ψ' : A}
-    (hψ' : ψ' * (I • slash γ (mom κ 0) + (κ : ℂ) • 1) = 0) : ψ' * γ 3 = ψ' := by
-  have hs : slash γ (mom κ 0) = (I * κ) • γ 3 := by simp [slash, mom]
-  have e : (κ : ℂ) • (ψ' - ψ' * γ 3) = 0 := by
-    rw [← hψ', hs, smul_smul, ← mul_assoc, I_mul_I, mul_add, mul_smul_comm, mul_smul_comm, mul_one]
-    module
-  have hκ' : (κ : ℂ) ≠ 0 := ofReal_ne_zero.2 hκ.ne'
-  exact (sub_eq_zero.1 ((smul_eq_zero.1 e).resolve_left hκ')).symm
-
 /-- The sign in (31) matters in (42) also between external spinors: for `p₁ = p₂` at rest, `μ` the
 time direction, and real `k ≠ 0` orthogonal to the time axis with `k² ≠ 2κ²`, the integrand of (42)
 as printed differs from the one with the corrected sign. -/
@@ -217,7 +197,8 @@ theorem integrand42_printed_ne (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < 
     linarith [ofReal_eq_zero.1 this])
   rw [← sub_ne_zero, ← sub_mul, ← mul_sub, integrand42_printed_sub hκ hl, hs, smul_smul,
     mul_smul_comm, smul_mul_assoc,
-    spinor_outer h hk3 (mul_gamma_three hκ hψ') (gamma_three_mul hκ hψ)]
+    spinor_outer h hk3 (mul_gamma_three_of_dirac hκ hψ')
+      (gamma_three_mul_of_dirac hκ hψ)]
   have hk' := inv_ne_zero (pow_ne_zero 2 hkn)
   exact smul_ne_zero (mul_ne_zero (mul_ne_zero hD hJ) (mul_ne_zero hk' hk')) (smul_ne_zero hc hne)
 
@@ -230,7 +211,7 @@ theorem not_tendsto_diagramReg_printed (h : EuclideanGamma γ) (hκ : 0 < κ) (h
     ¬ Tendsto (fun M => ψ' * diagramReg γ κ lam M (mom κ 0) k 3 * ψ) atTop
       (𝓝 ((-(1 / (2 * Real.pi)) : ℂ) • (ψ' * integrand42 γ 1 κ lam (mom κ 0) k 3 * ψ))) := by
   intro ht
-  have h1 := ((tendsto_diagramReg h hκ hl (mom κ 0) hk 3).const_mul ψ').mul_const ψ
+  have h1 := ((tendsto_diagramReg h hκ hl (mom κ 0) k 3).const_mul ψ').mul_const ψ
   rw [mul_smul_comm, smul_mul_assoc] at h1
   have hc : (-(1 / (2 * Real.pi)) : ℂ) ≠ 0 := by
     have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero

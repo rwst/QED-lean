@@ -18,11 +18,14 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 
 The difference of two photon propagators is an integral over the square `s` of the photon mass,
 `1/(l²+λ²) - 1/(l²+M²) = ∫ ds (l²+s)⁻²`. Together with Feynman's trick this writes the regularized
-one-loop integrand as an integral over `s, u, v`. For two different electron momenta the joint
-integrand is absolutely integrable, so the loop integral may be done first.
+one-loop integrand as an integral over `s, u, v`. The joint integrand is absolutely integrable, so
+the loop integral may be done first. For two different electron momenta this follows from the real
+parts of the denominators. For equal momenta the two poles coincide, and the imaginary part, which
+comes from the mass of the electron, is needed as well.
 
 ## Main statements
 
+* `KarplusKroll.LoopBound.of_ne`, `KarplusKroll.LoopBound.of_self`: the bounds in the two cases.
 * `KarplusKroll.integrable_loop`: the regularized loop integrand is integrable.
 * `KarplusKroll.integral_loop_eq`: exchange of the loop integral and the parameter integrals.
 -/
@@ -96,24 +99,38 @@ lemma setIntegral_paramKernel (hl : 0 < lam) (hM : lam ≤ M) (hx : 0 < x.re) (h
   rw [setIntegral_congr_fun measurableSet_Icc h, integral_const_mul, integral_complex_ofReal,
     integral_photon hl hM hn]
 
-/-- The norm of the kernel is bounded by the kernel of the real parts. -/
-private lemma norm_paramKernel_le (hl : 0 < lam) (hx : 0 < x.re) (hy : 0 < y.re) (hn : 0 ≤ n)
+/-- The norm of the kernel is bounded by a kernel with real denominators. -/
+private lemma norm_paramKernel_le (hl : 0 < lam) (hn : 0 ≤ n) {X Y c : ℝ} (hX : 0 < X) (hY : 0 < Y)
+    (hle : ∀ r : ℝ, 0 ≤ r → ∀ u ∈ Icc (0:ℝ) 1, ∀ v ∈ Icc (0:ℝ) 1,
+      u * v * X + u * (1 - v) * Y + (1 - u) * r ≤ c * ‖feynmanDenom x y r u v‖)
     {w : ℝ × ℝ × ℝ} (hw : w ∈ paramBox lam M) :
-    ‖paramKernel x y n w‖ ≤ (paramKernel x.re y.re n w).re := by
-  have hc : 0 < ((n + w.1 : ℝ) : ℂ).re := by rw [ofReal_re]; exact photon_pos hl hn hw.1
-  have hp := feynmanDenom_re_pos hx hy hc hw.2.1 hw.2.2
+    ‖paramKernel x y n w‖ ≤ c ^ 4 * (paramKernel X Y n w).re := by
+  have hs : 0 < n + w.1 := photon_pos hl hn hw.1
+  have hR : 0 < w.2.1 * w.2.2 * X + w.2.1 * (1 - w.2.2) * Y + (1 - w.2.1) * (n + w.1) := by
+    have := feynmanDenom_re_pos (a := X) (b := Y) (c := (n + w.1 : ℝ)) (by simpa) (by simpa)
+      (by rw [ofReal_re]; exact hs) hw.2.1 hw.2.2
+    simpa only [re_feynmanDenom, ofReal_re] using this
+  have hRle := hle _ hs.le _ hw.2.1 _ hw.2.2
+  set R := w.2.1 * w.2.2 * X + w.2.1 * (1 - w.2.2) * Y + (1 - w.2.1) * (n + w.1) with hRdef
   have h0 : 0 ≤ 6 * w.2.1 * (1 - w.2.1) := by
     have := hw.2.1.1; have := hw.2.1.2
     exact mul_nonneg (by linarith) (by linarith)
-  have e : paramKernel x.re y.re n w = ((6 * w.2.1 * (1 - w.2.1)
-      * ((feynmanDenom x y (n + w.1 : ℝ) w.2.1 w.2.2).re ^ 4)⁻¹ : ℝ) : ℂ) := by
-    rw [re_feynmanDenom, paramKernel, feynmanDenom, ofReal_re]; push_cast; rfl
+  have e : paramKernel X Y n w = ((6 * w.2.1 * (1 - w.2.1) * (R ^ 4)⁻¹ : ℝ) : ℂ) := by
+    rw [paramKernel, feynmanDenom, hRdef]; push_cast; rfl
   rw [e, ofReal_re, paramKernel, norm_mul, norm_inv, norm_pow]
   have e2 : ‖(6 * w.2.1 * (1 - w.2.1) : ℂ)‖ = 6 * w.2.1 * (1 - w.2.1) := by
     rw [← Real.norm_of_nonneg h0, ← Complex.norm_real]; push_cast; rfl
   rw [e2]
-  gcongr
-  exact re_le_norm _
+  set D := ‖feynmanDenom x y (n + w.1 : ℝ) w.2.1 w.2.2‖
+  have hcD : 0 < c * D := hR.trans_le hRle
+  have hD : 0 < D := (norm_nonneg _).lt_of_ne' fun h => by
+    rw [show D = 0 from h, mul_zero] at hcD; exact lt_irrefl _ hcD
+  have h4 : (D ^ 4)⁻¹ ≤ c ^ 4 * (R ^ 4)⁻¹ := by
+    rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity), ← mul_pow,
+      mul_comm D]
+    gcongr
+  calc _ ≤ 6 * w.2.1 * (1 - w.2.1) * (c ^ 4 * (R ^ 4)⁻¹) := by gcongr
+    _ = _ := by ring
 
 /-! ## The exchange of integrals -/
 
@@ -147,87 +164,128 @@ private lemma photon_diff_le (hl : 0 < lam) (hM : lam ≤ M) : ∃ K, ∀ n : �
       ≤ (1 + n) * ((M ^ 2 - lam ^ 2) * ((m * (1 + n)) * (m * (1 + n)))⁻¹) := by gcongr
     _ = _ := by field_simp
 
+/-- Bounds for the electron denominators `d₁`, `d₂` that make the parametrized loop integrand
+absolutely integrable: up to the factor `c`, the Feynman denominator is at least the one formed with
+the positive functions `X`, `Y`, and `(X Y)⁻¹` is locally integrable. -/
+structure LoopBound (d₁ d₂ : E4 → ℂ) (X Y : E4 → ℝ) (c : ℝ) : Prop where
+  continuous_left : Continuous d₁
+  continuous_right : Continuous d₂
+  re_pos : ∀ᵐ l, 0 < (d₁ l).re ∧ 0 < (d₂ l).re
+  pos : ∀ᵐ l, 0 < X l ∧ 0 < Y l
+  le : ∀ l, ∀ r : ℝ, 0 ≤ r → ∀ u ∈ Icc (0:ℝ) 1, ∀ v ∈ Icc (0:ℝ) 1,
+    u * v * X l + u * (1 - v) * Y l + (1 - u) * r ≤ c * ‖feynmanDenom (d₁ l) (d₂ l) r u v‖
+  integrable : Integrable fun l => (X l * Y l)⁻¹ * (1 + ‖l‖ ^ 2)⁻¹
+
+/-- For different electron momenta the real parts of the denominators suffice. -/
+lemma LoopBound.of_ne (hab : a ≠ b) (h₁ : Continuous d₁) (h₂ : Continuous d₂)
+    (hr₁ : ∀ l, (d₁ l).re = ‖l - a‖ ^ 2) (hr₂ : ∀ l, (d₂ l).re = ‖l - b‖ ^ 2) :
+    LoopBound d₁ d₂ (fun l => ‖l - a‖ ^ 2) (fun l => ‖l - b‖ ^ 2) 1 := by
+  have hpos : ∀ᵐ l : E4, 0 < ‖l - a‖ ^ 2 ∧ 0 < ‖l - b‖ ^ 2 := by
+    filter_upwards [Measure.ae_ne volume a, Measure.ae_ne volume b] with l ha hb
+    have h1 := norm_pos_iff.2 (sub_ne_zero.2 ha)
+    have h2 := norm_pos_iff.2 (sub_ne_zero.2 hb)
+    exact ⟨by positivity, by positivity⟩
+  refine ⟨h₁, h₂, by simpa only [hr₁, hr₂] using hpos, hpos, fun l r _ u _ v _ => ?_,
+    EuclideanSpace.integrable_inv_norm_sub_sq_mul hab⟩
+  rw [one_mul, ← hr₁, ← hr₂]
+  refine le_trans (le_of_eq ?_) (re_le_norm _)
+  rw [re_feynmanDenom, ofReal_re]
+
+/-- For equal electron momenta the real part is not enough: `‖l - a‖⁻⁴` is not integrable. The
+imaginary part of the denominator helps. -/
+lemma LoopBound.of_self {d : E4 → ℂ} {c : ℝ} (hc : 0 < c) (i : Fin 4) (h : Continuous d)
+    (hre : ∀ l, (d l).re = ‖l - a‖ ^ 2) (him : ∀ l, (d l).im = -(c * (l i - a i))) :
+    LoopBound d d (fun l => ‖d l‖) (fun l => ‖d l‖) √2 := by
+  have hpos : ∀ᵐ l : E4, 0 < (d l).re := by
+    filter_upwards [Measure.ae_ne volume a] with l ha
+    have h1 := norm_pos_iff.2 (sub_ne_zero.2 ha)
+    rw [hre]; positivity
+  refine ⟨h, h, hpos.mono fun l hl => ⟨hl, hl⟩, hpos.mono fun l hl => ?_,
+    fun l r hr u hu v hv => ?_, ?_⟩
+  · have := hl.trans_le (re_le_norm _)
+    exact ⟨this, this⟩
+  · have hu1 : 0 ≤ 1 - u := by linarith [hu.2]
+    have e : feynmanDenom (d l) (d l) r u v = u * d l + ((1 - u) * r : ℝ) := by
+      rw [feynmanDenom]; push_cast; ring
+    have hz : 0 ≤ ((u : ℂ) * d l).re := by
+      rw [re_ofReal_mul, hre]; exact mul_nonneg hu.1 (sq_nonneg _)
+    have := norm_add_le_sqrt_two_mul_norm_add_ofReal hz (mul_nonneg hu1 hr)
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hu.1] at this
+    rw [e]
+    linarith
+  · refine (EuclideanSpace.integrable_inv_norm_sub_pow_four_add_sq hc i a).congr
+      (ae_of_all _ fun l => ?_)
+    simp only
+    rw [← sq ‖d l‖, Complex.sq_norm, normSq_apply, hre, him]
+    ring
+
+variable {X Y : E4 → ℝ} {c : ℝ}
+
 /-- Joint integrability in the loop momentum and the parameters. -/
-private lemma integrable_joint (hl : 0 < lam) (hM : lam ≤ M) (hab : a ≠ b)
-    (h₁ : Continuous d₁) (h₂ : Continuous d₂) (hr₁ : ∀ l, (d₁ l).re = ‖l - a‖ ^ 2)
-    (hr₂ : ∀ l, (d₂ l).re = ‖l - b‖ ^ 2) (hN : Continuous N)
-    (hC : ∀ l, ‖N l‖ ≤ C * (1 + ‖l‖ ^ 2)) :
+private lemma integrable_joint (hl : 0 < lam) (hM : lam ≤ M) (hd : LoopBound d₁ d₂ X Y c)
+    (hN : Continuous N) (hC : ∀ l, ‖N l‖ ≤ C * (1 + ‖l‖ ^ 2)) :
     Integrable (fun z : E4 × ℝ × ℝ × ℝ => paramKernel (d₁ z.1) (d₂ z.1) (‖z.1‖ ^ 2) z.2 • N z.1)
       (volume.prod (volume.restrict (paramBox lam M))) := by
   have hm : AEStronglyMeasurable (fun z : E4 × ℝ × ℝ × ℝ =>
       paramKernel (d₁ z.1) (d₂ z.1) (‖z.1‖ ^ 2) z.2 • N z.1)
       (volume.prod (volume.restrict (paramBox lam M))) :=
-    (measurable_paramKernel h₁ h₂).aestronglyMeasurable.smul
+    (measurable_paramKernel hd.continuous_left hd.continuous_right).aestronglyMeasurable.smul
       (hN.comp continuous_fst).aestronglyMeasurable
-  have hae : ∀ᵐ l : E4, l ≠ a ∧ l ≠ b :=
-    (Measure.ae_ne volume a).and (Measure.ae_ne volume b)
-  have hpos : ∀ l : E4, l ≠ a ∧ l ≠ b → 0 < (d₁ l).re ∧ 0 < (d₂ l).re := fun l h => by
-    have h1 := norm_pos_iff.2 (sub_ne_zero.2 h.1)
-    have h2 := norm_pos_iff.2 (sub_ne_zero.2 h.2)
-    rw [hr₁, hr₂]; exact ⟨by positivity, by positivity⟩
   have hC0 : 0 ≤ C := by simpa using (norm_nonneg _).trans (hC 0)
   rw [integrable_prod_iff hm]
-  refine ⟨hae.mono fun l h => ?_, ?_⟩
-  · have hi := integrableOn_paramKernel (M := M) hl (hpos l h).1 (hpos l h).2 (sq_nonneg ‖l‖)
+  refine ⟨hd.re_pos.mono fun l h => ?_, ?_⟩
+  · have hi := integrableOn_paramKernel (M := M) hl h.1 h.2 (sq_nonneg ‖l‖)
     exact Integrable.smul_const hi (N l)
   obtain ⟨K, hK⟩ := photon_diff_le hl hM
-  refine ((EuclideanSpace.integrable_inv_norm_sub_sq_mul hab).const_mul (C * K)).mono'
-    hm.norm.integral_prod_right' (hae.mono fun l h => ?_)
-  obtain ⟨hx, hy⟩ := hpos l h
+  refine (hd.integrable.const_mul (c ^ 4 * C * K)).mono' hm.norm.integral_prod_right' ?_
+  filter_upwards [hd.re_pos, hd.pos] with l ⟨hx, hy⟩ ⟨hX, hY⟩
   have hn : 0 ≤ ‖l‖ ^ 2 := sq_nonneg _
-  have hre := integrableOn_paramKernel (M := M) (x := (d₁ l).re) (y := (d₂ l).re) hl hx hy hn
-  have hint := setIntegral_paramKernel (x := (d₁ l).re) (y := (d₂ l).re) hl hM hx hy hn
-  have hint' : ∫ w in paramBox lam M, (paramKernel (d₁ l).re (d₂ l).re (‖l‖ ^ 2) w).re
-      = ((d₁ l).re * (d₂ l).re)⁻¹ * ((‖l‖ ^ 2 + lam ^ 2)⁻¹ - (‖l‖ ^ 2 + M ^ 2)⁻¹) := by
+  have hre := integrableOn_paramKernel (M := M) (x := X l) (y := Y l) hl (by simpa) (by simpa) hn
+  have hint := setIntegral_paramKernel (x := X l) (y := Y l) hl hM (by simpa) (by simpa) hn
+  have hint' : ∫ w in paramBox lam M, (paramKernel (X l) (Y l) (‖l‖ ^ 2) w).re
+      = (X l * Y l)⁻¹ * ((‖l‖ ^ 2 + lam ^ 2)⁻¹ - (‖l‖ ^ 2 + M ^ 2)⁻¹) := by
     have := integral_re hre
     simp only [RCLike.re_eq_complex_re] at this
     rw [this, hint, ← ofReal_mul, ← ofReal_inv, ← ofReal_mul, ofReal_re]
   rw [Real.norm_of_nonneg (integral_nonneg fun _ => norm_nonneg _)]
   calc ∫ w in paramBox lam M, ‖paramKernel (d₁ l) (d₂ l) (‖l‖ ^ 2) w • N l‖
-      ≤ ∫ w in paramBox lam M, (paramKernel (d₁ l).re (d₂ l).re (‖l‖ ^ 2) w).re
-          * (C * (1 + ‖l‖ ^ 2)) := by
+      ≤ ∫ w in paramBox lam M, (paramKernel (X l) (Y l) (‖l‖ ^ 2) w).re
+          * (c ^ 4 * C * (1 + ‖l‖ ^ 2)) := by
         refine setIntegral_mono_on
           ((integrableOn_paramKernel hl hx hy hn).smul_const _).norm (hre.re.mul_const _)
           (measurableSet_paramBox _ _) fun w hw => ?_
-        have h1 := norm_paramKernel_le hl hx hy hn hw
+        have h1 := norm_paramKernel_le hl hn hX hY (hd.le l) hw
         rw [norm_smul]
-        exact mul_le_mul h1 (hC l) (norm_nonneg _) ((norm_nonneg _).trans h1)
-    _ = C * ((d₁ l).re * (d₂ l).re)⁻¹
+        refine (mul_le_mul h1 (hC l) (norm_nonneg _) ((norm_nonneg _).trans h1)).trans
+          (le_of_eq ?_)
+        ring
+    _ = c ^ 4 * C * (X l * Y l)⁻¹
           * ((1 + ‖l‖ ^ 2) * ((‖l‖ ^ 2 + lam ^ 2)⁻¹ - (‖l‖ ^ 2 + M ^ 2)⁻¹)) := by
         rw [integral_mul_const, hint']; ring
-    _ ≤ C * ((d₁ l).re * (d₂ l).re)⁻¹ * (K * (1 + ‖l‖ ^ 2)⁻¹) := by
-        refine mul_le_mul_of_nonneg_left (hK _ hn).2 (mul_nonneg hC0 (inv_nonneg.2 ?_))
-        exact mul_nonneg hx.le hy.le
-    _ = _ := by rw [hr₁, hr₂]; ring
+    _ ≤ c ^ 4 * C * (X l * Y l)⁻¹ * (K * (1 + ‖l‖ ^ 2)⁻¹) :=
+        mul_le_mul_of_nonneg_left (hK _ hn).2 (by positivity)
+    _ = _ := by ring
 
 private lemma ae_setIntegral_eq [CompleteSpace F] (hl : 0 < lam) (hM : lam ≤ M)
-    (hr₁ : ∀ l, (d₁ l).re = ‖l - a‖ ^ 2) (hr₂ : ∀ l, (d₂ l).re = ‖l - b‖ ^ 2) :
+    (hd : LoopBound d₁ d₂ X Y c) :
     ∀ᵐ l : E4, ∫ w in paramBox lam M, paramKernel (d₁ l) (d₂ l) (‖l‖ ^ 2) w • N l
-      = ((d₁ l * d₂ l)⁻¹ * ((‖l‖ ^ 2 + lam ^ 2)⁻¹ - (‖l‖ ^ 2 + M ^ 2)⁻¹ : ℝ)) • N l := by
-  filter_upwards [Measure.ae_ne volume a, Measure.ae_ne volume b] with l ha hb
-  have h1 := norm_pos_iff.2 (sub_ne_zero.2 ha)
-  have h2 := norm_pos_iff.2 (sub_ne_zero.2 hb)
-  rw [integral_smul_const, setIntegral_paramKernel hl hM (by rw [hr₁]; positivity)
-    (by rw [hr₂]; positivity) (sq_nonneg _)]
+      = ((d₁ l * d₂ l)⁻¹ * ((‖l‖ ^ 2 + lam ^ 2)⁻¹ - (‖l‖ ^ 2 + M ^ 2)⁻¹ : ℝ)) • N l :=
+  hd.re_pos.mono fun l h => by
+    rw [integral_smul_const, setIntegral_paramKernel hl hM h.1 h.2 (sq_nonneg _)]
 
 /-- The regularized loop integrand is integrable. -/
-theorem integrable_loop [CompleteSpace F] (hl : 0 < lam) (hM : lam ≤ M) (hab : a ≠ b)
-    (h₁ : Continuous d₁) (h₂ : Continuous d₂) (hr₁ : ∀ l, (d₁ l).re = ‖l - a‖ ^ 2)
-    (hr₂ : ∀ l, (d₂ l).re = ‖l - b‖ ^ 2) (hN : Continuous N)
-    (hC : ∀ l, ‖N l‖ ≤ C * (1 + ‖l‖ ^ 2)) :
+theorem integrable_loop [CompleteSpace F] (hl : 0 < lam) (hM : lam ≤ M)
+    (hd : LoopBound d₁ d₂ X Y c) (hN : Continuous N) (hC : ∀ l, ‖N l‖ ≤ C * (1 + ‖l‖ ^ 2)) :
     Integrable fun l : E4 =>
       ((d₁ l * d₂ l)⁻¹ * ((‖l‖ ^ 2 + lam ^ 2)⁻¹ - (‖l‖ ^ 2 + M ^ 2)⁻¹ : ℝ)) • N l :=
-  (integrable_joint hl hM hab h₁ h₂ hr₁ hr₂ hN hC).integral_prod_left.congr
-    (ae_setIntegral_eq hl hM hr₁ hr₂)
+  (integrable_joint hl hM hd hN hC).integral_prod_left.congr (ae_setIntegral_eq hl hM hd)
 
 /-- The loop integral may be done before the parameter integrals. -/
-theorem integral_loop_eq [CompleteSpace F] (hl : 0 < lam) (hM : lam ≤ M) (hab : a ≠ b)
-    (h₁ : Continuous d₁) (h₂ : Continuous d₂) (hr₁ : ∀ l, (d₁ l).re = ‖l - a‖ ^ 2)
-    (hr₂ : ∀ l, (d₂ l).re = ‖l - b‖ ^ 2) (hN : Continuous N)
-    (hC : ∀ l, ‖N l‖ ≤ C * (1 + ‖l‖ ^ 2)) :
+theorem integral_loop_eq [CompleteSpace F] (hl : 0 < lam) (hM : lam ≤ M)
+    (hd : LoopBound d₁ d₂ X Y c) (hN : Continuous N) (hC : ∀ l, ‖N l‖ ≤ C * (1 + ‖l‖ ^ 2)) :
     ∫ l : E4, ((d₁ l * d₂ l)⁻¹ * ((‖l‖ ^ 2 + lam ^ 2)⁻¹ - (‖l‖ ^ 2 + M ^ 2)⁻¹ : ℝ)) • N l
       = ∫ w in paramBox lam M, ∫ l : E4, paramKernel (d₁ l) (d₂ l) (‖l‖ ^ 2) w • N l := by
-  rw [← integral_integral_swap (integrable_joint hl hM hab h₁ h₂ hr₁ hr₂ hN hC)]
-  exact (integral_congr_ae (ae_setIntegral_eq hl hM hr₁ hr₂)).symm
+  rw [← integral_integral_swap (integrable_joint hl hM hd hN hC)]
+  exact (integral_congr_ae (ae_setIntegral_eq hl hM hd)).symm
 
 end KarplusKroll

@@ -19,7 +19,7 @@ has a limit for `M → ∞`. The limit is the bracket of (42), with the correcte
 
 ## Main statements
 
-* `KarplusKroll.tendsto_vertexReg_sub`: the limit for external momenta `mom κ a ≠ mom κ b`.
+* `KarplusKroll.tendsto_vertexReg_sub`: the limit for external momenta `mom κ a` and `mom κ b`.
 * `KarplusKroll.not_tendsto_vertexReg_sub_printed`: the limit is not the bracket with (31) as
   printed, for `a = -k`, `b = 0` and every real `k ≠ 0` orthogonal to the time axis.
 -/
@@ -247,18 +247,19 @@ private lemma continuousOn_renormIntegrand (hκ : 0 < κ) (hl : 0 < lam) (hM : 0
     fun u hu => div_ne_zero (h M hM u hu) (h lam hl u hu)).sub
     (ContinuousOn.mul (by fun_prop) (((c lam).inv₀ (h lam hl)).sub ((c M).inv₀ (h M hM))))
 
-private lemma integrableOn_renorm (hκ : 0 < κ) (hl : 0 < lam) (hM : 0 < M) (μ : Fin 4) :
-    IntegrableOn (fun w : ℝ × ℝ => (w.1 : ℂ) • (renormIntegrand κ lam M w.1 : ℂ) • γ μ) Sq := by
+private lemma integrableOn_renorm (hκ : 0 < κ) (hl : 0 < lam) (hM : 0 < M) (x : A) :
+    IntegrableOn (fun w : ℝ × ℝ => (w.1 : ℂ) • (renormIntegrand κ lam M w.1 : ℂ) • x) Sq := by
   refine ContinuousOn.integrableOn_compact isCompact_Sq (ContinuousOn.smul (by fun_prop)
     (ContinuousOn.smul (continuous_ofReal.comp_continuousOn ?_) continuousOn_const))
   exact (continuousOn_renormIntegrand hκ hl hM).comp continuousOn_fst fun w hw => hw.1
 
 variable [CompleteSpace A]
 
-private lemma renormB_smul (hκ : 0 < κ) (hl : 0 < lam) (hM : 0 < M) (μ : Fin 4) :
-    (renormB κ lam M : ℂ) • γ μ
-      = ∫ w in Sq, (w.1 : ℂ) • (renormIntegrand κ lam M w.1 : ℂ) • γ μ := by
-  have hi := integrableOn_renorm (γ := γ) hκ hl hM μ
+/-- The renormalization constant as an integral over the unit square. -/
+lemma renormB_smul (hκ : 0 < κ) (hl : 0 < lam) (hM : 0 < M) (x : A) :
+    (renormB κ lam M : ℂ) • x = ∫ w in Icc (0:ℝ) 1 ×ˢ Icc (0:ℝ) 1,
+      (w.1 : ℂ) • (renormIntegrand κ lam M w.1 : ℂ) • x := by
+  have hi := integrableOn_renorm hκ hl hM x
   rw [Measure.volume_eq_prod] at hi ⊢
   rw [setIntegral_prod _ hi]
   simp only [setIntegral_const, Real.volume_real_Icc, sub_zero, smul_smul]
@@ -271,7 +272,7 @@ private lemma integrableOn_bracket_neg_one (hκ : 0 < κ) (hl : 0 < lam) (a b : 
     IntegrableOn (fun w : ℝ × ℝ => (w.1 : ℂ) • bracket γ (-1) κ lam a b μ w.1 w.2)
       (Icc 0 1 ×ˢ Icc 0 1) := by
   have h1 := integrableOn_regBracket (γ := γ) hκ hl le_rfl a b μ
-  have h2 := integrableOn_renorm (γ := γ) hκ hl hl μ
+  have h2 := integrableOn_renorm hκ hl hl (γ μ)
   have h3 : IntegrableOn (fun w : ℝ × ℝ => (w.1 : ℂ) • rem γ κ lam a b μ w) Sq :=
     ContinuousOn.integrableOn_compact isCompact_Sq
       (ContinuousOn.smul (by fun_prop) (continuousOn_rem hκ hl a b μ))
@@ -305,7 +306,7 @@ lemma integral_bracket_eq (hκ : 0 < κ) (hl : 0 < lam) (s : ℂ) (a b : E4) (μ
 
 /-- The subtracted vertex at finite regulator. -/
 private lemma vertexReg_sub (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < lam) (hM : lam ≤ M)
-    {a b : E4} (hab : a ≠ b) (μ : Fin 4) :
+    (a b : E4) (μ : Fin 4) :
     vertexReg γ κ lam M a b μ - ((1 / (2 * Real.pi) * renormB κ lam M : ℝ) : ℂ) • γ μ
       = (-(1 / (2 * Real.pi)) : ℂ) • ((∫ w in Sq, (w.1 : ℂ) • bracket γ (-1) κ lam a b μ w.1 w.2)
         - ∫ w in Sq, (w.1 : ℂ) • rem γ κ M a b μ w) := by
@@ -324,16 +325,16 @@ private lemma vertexReg_sub (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < lam
       rw [← smul_sub, ← regBracket_add hκ hl hM0 a b μ hw, smul_add]
   have h5 : IntegrableOn (fun w : ℝ × ℝ => (w.1 : ℂ) • regBracket γ κ lam M a b μ w.1 w.2) Sq :=
     integrableOn_regBracket hκ hl hM a b μ
-  have h6 := integrableOn_renorm (γ := γ) hκ hl hM0 μ
+  have h6 := integrableOn_renorm hκ hl hM0 (γ μ)
   rw [e, integral_add h5 h6,
-    ← renormB_smul hκ hl hM0, vertexReg_eq_setIntegral h hκ hl hM hab]
+    ← renormB_smul hκ hl hM0, vertexReg_eq_setIntegral h hκ hl hM]
   push_cast
   module
 
 /-- **Karplus–Kroll (32)** with the corrected sign in (31): the vertex minus its renormalization
 constant, both with the regulator `M`, converges for `M → ∞`. -/
 theorem tendsto_vertexReg_sub (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < lam)
-    {a b : E4} (hab : a ≠ b) (μ : Fin 4) :
+    (a b : E4) (μ : Fin 4) :
     Tendsto (fun M => vertexReg γ κ lam M a b μ
         - ((1 / (2 * Real.pi) * renormB κ lam M : ℝ) : ℂ) • γ μ) atTop
       (𝓝 ((-(1 / (2 * Real.pi)) : ℂ) •
@@ -343,7 +344,7 @@ theorem tendsto_vertexReg_sub (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < l
       (-(1 / (2 * Real.pi)) : ℂ)
   rw [sub_zero] at ht
   rw [integral_bracket_eq hκ hl]
-  exact ht.congr' ((eventually_ge_atTop lam).mono fun M hM => (vertexReg_sub h hκ hl hM hab μ).symm)
+  exact ht.congr' ((eventually_ge_atTop lam).mono fun M hM => (vertexReg_sub h hκ hl hM a b μ).symm)
 
 /-- The limit is not the one with (31) as printed. -/
 theorem not_tendsto_vertexReg_sub_printed [Nontrivial A] (h : EuclideanGamma γ) (hκ : 0 < κ)
@@ -352,7 +353,7 @@ theorem not_tendsto_vertexReg_sub_printed [Nontrivial A] (h : EuclideanGamma γ)
         - ((1 / (2 * Real.pi) * renormB κ lam M : ℝ) : ℂ) • γ μ) atTop
       (𝓝 ((-(1 / (2 * Real.pi)) : ℂ) •
         ∫ u in (0:ℝ)..1, ∫ v in (0:ℝ)..1, (u : ℂ) • bracket γ 1 κ lam (-k) 0 μ u v)) := fun ht => by
-  have hu := tendsto_nhds_unique ht (tendsto_vertexReg_sub h hκ hl (neg_ne_zero.2 hk) μ)
+  have hu := tendsto_nhds_unique ht (tendsto_vertexReg_sub h hκ hl (-k) 0 μ)
   have hc : (-(1 / (2 * Real.pi)) : ℂ) ≠ 0 := by
     have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
     simp [this]

@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Group.Integral
 The second-order vertex Karplus–Kroll (27) is written with the electron propagator
 `(iγ·p - κ)/(p² + κ²)`, the vertices `γ_ν`, and a photon propagator with a Pauli–Villars regulator
 `M`. The loop momentum is Euclidean, `d⁴k = i d⁴l`. The external momenta are `mom κ a` and
-`mom κ b` with `a ≠ b` in `ℝ⁴`; they are in general off shell.
+`mom κ b` with `a, b` in `ℝ⁴`; they are in general off shell, and they may be equal.
 
 ## Main statements
 
@@ -190,6 +190,18 @@ private lemma continuous_den (κ : ℝ) (a : E4) : Continuous (den κ a) :=
 private lemma re_den (κ : ℝ) (a l : E4) : (den κ a l).re = ‖l - a‖ ^ 2 := by
   rw [den, dot_mom, norm_sub_rev]; simp [-ofReal_pow]
 
+private lemma im_den (κ : ℝ) (a l : E4) : (den κ a l).im = -(2 * κ * (l 3 - a 3)) := by
+  rw [den, dot_mom]; simp [-ofReal_pow]; ring
+
+/-- The bounds that make the loop integral converge absolutely. -/
+private lemma exists_loopBound {κ : ℝ} (hκ : 0 < κ) (a b : E4) :
+    ∃ X Y c, LoopBound (den κ a) (den κ b) X Y c := by
+  rcases eq_or_ne a b with rfl | hab
+  · exact ⟨_, _, _, LoopBound.of_self (by positivity : 0 < 2 * κ) 3 (continuous_den κ a)
+      (re_den κ a) (im_den κ a)⟩
+  · exact ⟨_, _, _, LoopBound.of_ne hab (continuous_den κ a) (continuous_den κ b) (re_den κ a)
+      (re_den κ b)⟩
+
 /-- The result of the loop integration, as a function of `w = (s, u, v)`. -/
 private noncomputable def loopRes (γ : Fin 4 → A) (κ : ℝ) (a b : E4) (μ : Fin 4) (w : ℝ × ℝ × ℝ) :
     A :=
@@ -337,12 +349,13 @@ private lemma norm_vertexNum_le (γ : Fin 4 → A) (κ : ℝ) (a b : E4) (μ : F
 
 variable [CompleteSpace A]
 
-/-- The regularized loop integral converges absolutely, also for momenta off shell. -/
-theorem integrable_vertexIntegrand (γ : Fin 4 → A) (κ : ℝ) (hl : 0 < lam) (hM : lam ≤ M)
-    {a b : E4} (hab : a ≠ b) (μ : Fin 4) : Integrable (vertexIntegrand γ κ lam M a b μ) := by
+/-- The regularized loop integral converges absolutely, for momenta on and off shell. -/
+theorem integrable_vertexIntegrand (γ : Fin 4 → A) (hκ : 0 < κ) (hl : 0 < lam) (hM : lam ≤ M)
+    (a b : E4) (μ : Fin 4) : Integrable (vertexIntegrand γ κ lam M a b μ) := by
   obtain ⟨C, hC⟩ := norm_vertexNum_le γ κ a b μ
-  refine (integrable_loop hl hM hab (continuous_den κ a) (continuous_den κ b) (re_den κ a)
-    (re_den κ b) (continuous_vertexNum γ κ a b μ) hC).congr (ae_of_all _ fun l => ?_)
+  obtain ⟨X, Y, c, hd⟩ := exists_loopBound hκ a b
+  refine (integrable_loop hl hM hd (continuous_vertexNum γ κ a b μ) hC).congr
+    (ae_of_all _ fun l => ?_)
   exact (vertexIntegrand_eq γ κ lam M a b μ l).symm
 
 /-- The integrand over the Feynman parameters is integrable. -/
@@ -359,10 +372,11 @@ lemma integrableOn_regBracket (hκ : 0 < κ) (hl : 0 < lam) (hM : lam ≤ M) (a 
 
 /-- The regularized vertex as an integral over the unit square. -/
 theorem vertexReg_eq_setIntegral (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < lam) (hM : lam ≤ M)
-    {a b : E4} (hab : a ≠ b) (μ : Fin 4) :
+    (a b : E4) (μ : Fin 4) :
     vertexReg γ κ lam M a b μ = (-(1 / (2 * Real.pi)) : ℂ) •
       ∫ w in Icc (0:ℝ) 1 ×ˢ Icc (0:ℝ) 1, (w.1 : ℂ) • regBracket γ κ lam M a b μ w.1 w.2 := by
   obtain ⟨C, hC⟩ := norm_vertexNum_le γ κ a b μ
+  obtain ⟨X, Y, c, hd⟩ := exists_loopBound hκ a b
   have hi : IntegrableOn (loopRes γ κ a b μ) (paramBox lam M) :=
     (continuousOn_loopRes hκ hl a b μ).integrableOn_compact (isCompact_paramBox lam M)
   have e : ∫ w in paramBox lam M, loopRes γ κ a b μ w
@@ -373,8 +387,7 @@ theorem vertexReg_eq_setIntegral (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 
       integral_loopRes hκ hl hM a b μ hw.1 hw.2
   rw [vertexReg]
   simp only [vertexIntegrand_eq]
-  rw [integral_loop_eq hl hM hab (continuous_den κ a) (continuous_den κ b) (re_den κ a)
-    (re_den κ b) (continuous_vertexNum γ κ a b μ) hC,
+  rw [integral_loop_eq hl hM hd (continuous_vertexNum γ κ a b μ) hC,
     setIntegral_congr_fun (measurableSet_paramBox lam M)
       fun w hw => integral_loop_fixed h hl a b μ hw, integral_smul, e, smul_smul]
   congr 1
@@ -382,13 +395,13 @@ theorem vertexReg_eq_setIntegral (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 
   field_simp; norm_num
 
 /-- **Karplus–Kroll (27) after the loop integration**, regularized and with the corrected sign in
-(31). The external momenta `mom κ a ≠ mom κ b` need not be on shell. -/
+(31). The external momenta `mom κ a` and `mom κ b` need not be on shell. -/
 theorem vertexReg_eq (h : EuclideanGamma γ) (hκ : 0 < κ) (hl : 0 < lam) (hM : lam ≤ M)
-    {a b : E4} (hab : a ≠ b) (μ : Fin 4) :
+    (a b : E4) (μ : Fin 4) :
     vertexReg γ κ lam M a b μ = (-(1 / (2 * Real.pi)) : ℂ) •
       ∫ u in (0:ℝ)..1, ∫ v in (0:ℝ)..1, (u : ℂ) • regBracket γ κ lam M a b μ u v := by
   have hi := integrableOn_regBracket (γ := γ) hκ hl hM a b μ
-  rw [vertexReg_eq_setIntegral h hκ hl hM hab, Measure.volume_eq_prod, setIntegral_prod _ hi]
+  rw [vertexReg_eq_setIntegral h hκ hl hM, Measure.volume_eq_prod, setIntegral_prod _ hi]
   simp only [intervalIntegral.integral_of_le zero_le_one, integral_Icc_eq_integral_Ioc]
 
 end KarplusKroll

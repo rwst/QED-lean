@@ -74,4 +74,31 @@ lemma Lam0Sq_le_re_LamSq {κ lam u v : ℝ} (hu : u ∈ Set.Icc (0:ℝ) 1) (hv :
       (mul_nonneg hv0 (by positivity : (0:ℝ) ≤ a 0 ^ 2 + a 1 ^ 2 + a 2 ^ 2 + a 3 ^ 2))
       (mul_nonneg h2 (by positivity : (0:ℝ) ≤ b 0 ^ 2 + b 1 ^ 2 + b 2 ^ 2 + b 3 ^ 2)))]
 
+/-! ## Spinors of the electron at rest -/
+
+variable {A : Type*} [Ring A] [Algebra ℂ A] {γ : Fin 4 → A} {κ : ℝ}
+
+lemma slash_mom_zero (γ : Fin 4 → A) (κ : ℝ) : slash γ (mom κ 0) = (I * κ) • γ 3 := by
+  simp [slash, mom]
+
+/-- For the electron at rest the Dirac equation `(iγ·p₂ + κ) ψ = 0` says `γ₄ ψ = ψ`. -/
+lemma gamma_three_mul_of_dirac (hκ : 0 < κ) {ψ : A}
+    (hψ : (I • slash γ (mom κ 0) + (κ : ℂ) • 1) * ψ = 0) : γ 3 * ψ = ψ := by
+  have e : (κ : ℂ) • (ψ - γ 3 * ψ) = 0 := by
+    rw [← hψ, slash_mom_zero, smul_smul, ← mul_assoc, I_mul_I, add_mul, smul_mul_assoc,
+      smul_mul_assoc, one_mul]
+    module
+  have hκ' : (κ : ℂ) ≠ 0 := ofReal_ne_zero.2 hκ.ne'
+  exact (sub_eq_zero.1 ((smul_eq_zero.1 e).resolve_left hκ')).symm
+
+/-- For the electron at rest the adjoint Dirac equation `ψ' (iγ·p₂ + κ) = 0` says `ψ' γ₄ = ψ'`. -/
+lemma mul_gamma_three_of_dirac (hκ : 0 < κ) {ψ' : A}
+    (hψ' : ψ' * (I • slash γ (mom κ 0) + (κ : ℂ) • 1) = 0) : ψ' * γ 3 = ψ' := by
+  have e : (κ : ℂ) • (ψ' - ψ' * γ 3) = 0 := by
+    rw [← hψ', slash_mom_zero, smul_smul, ← mul_assoc, I_mul_I, mul_add, mul_smul_comm,
+      mul_smul_comm, mul_one]
+    module
+  have hκ' : (κ : ℂ) ≠ 0 := ofReal_ne_zero.2 hκ.ne'
+  exact (sub_eq_zero.1 ((smul_eq_zero.1 e).resolve_left hκ')).symm
+
 end KarplusKroll
