@@ -300,7 +300,7 @@ private lemma continuous_vertexNum (γ : Fin 4 → A) (κ : ℝ) (a b : E4) (μ 
   simp only [vertexNum, sandwich_apply, electronNum, slash]
   fun_prop
 
-private lemma norm_electronNum_le (γ : Fin 4 → A) (κ : ℝ) (a : E4) :
+lemma norm_electronNum_le (γ : Fin 4 → A) (κ : ℝ) (a : E4) :
     ∃ C, 0 ≤ C ∧ ∀ l : E4, ‖electronNum γ κ (mom κ (a - l))‖ ≤ C * (1 + ‖l‖) := by
   set G := ∑ i, ‖γ i‖
   have hG : 0 ≤ G := Finset.sum_nonneg fun i _ => norm_nonneg _

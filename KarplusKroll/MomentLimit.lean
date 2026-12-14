@@ -72,6 +72,9 @@ lemma IsMagneticMoment.smul (c : ℂ) (hV : IsMagneticMoment γ V m) :
   filter_upwards [hn] with L ⟨_, _, e⟩
   exact ⟨_, _, e.smul c⟩
 
+lemma IsMagneticMoment.congr_value (hV : IsMagneticMoment γ V m) (h : m = m') :
+    IsMagneticMoment γ V m' := h ▸ hV
+
 /-- Only the values for large regulators and on-shell momenta matter. -/
 lemma IsMagneticMoment.congr (hV : IsMagneticMoment γ V m)
     (h : ∀ᶠ n in softLimit, ∀ᶠ L in atTop, W L n = V L n) : IsMagneticMoment γ W m := by
