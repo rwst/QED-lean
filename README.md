@@ -1,0 +1,136 @@
+<!--
+(C) 2026 Ralf Stephan, in collaboration with Claude Code.
+Released under CC0 1.0 Universal (public-domain dedication).
+See https://creativecommons.org/publicdomain/zero/1.0/
+-->
+# QED-lean
+
+Lean 4 formalization of a step in the fourth-order calculation of the electron's magnetic moment:
+the amplitude of Feynman diagram IIc, Eq. (42) of Karplus and Kroll (1950) [KK].
+
+The work answers item 1, "Diagrammatic starting point", of *The Mathematical Verification Challenge
+of Feynman Diagram IIc* by A. Unzicker and O. Consa (November 24, 2026). The item asks to derive the
+amplitude of IIc from the Feynman rules of QED, and to compare it with Eq. (42).
+
+## Result
+
+The Feynman rules give Eq. (42), including its prefactor, **if one sign in Eq. (31) is changed**.
+Eq. (31) defines the matrix $K_\nu$ that appears in (42). It contains the term
+
+```math
++(1-u)\,\gamma_\mu\left[(p'^2+\kappa^2)(1-uv)+(p''^2+\kappa^2)(1-u+uv)\right]
+```
+
+and the sign of this term must be minus. The term vanishes when both electrons are on the mass shell.
+Inside diagram IIc one of them is not, so there the sign matters. It is also proved that (42) with
+(31) as printed is *not* the amplitude of diagram IIc.
+
+We do not know whether the sign is only a misprint or was also used in the calculation of 1950. The
+correct sign is not new: it is in Eq. (2.2) of Petermann (1958) [P], who does not comment on the
+difference.
+
+## What is proved
+
+All theorems below are in the namespace `KarplusKroll`.
+
+| Step | Equations in [KK] | Theorem | File |
+| --- | --- | --- | --- |
+| Constant in front of IIc, from the rules in position space | (1)–(11) | `positionIIc_eq` | [PositionSpace](KarplusKroll/PositionSpace.lean) |
+| Numerator of the one-loop vertex, with the corrected sign | (30), (31) | `numerator_corrected`, `numerator_printed` | [Numerator](KarplusKroll/Numerator.lean) |
+| One-loop vertex as an integral over Feynman parameters | (27) | `vertexReg_eq` | [Vertex](KarplusKroll/Vertex.lean) |
+| Renormalized vertex, regulator removed | (32) | `tendsto_vertexReg_sub` | [Renormalized](KarplusKroll/Renormalized.lean) |
+| The subtracted constant is the vertex on the mass shell | (24) | `spinor_vertexReg_onShell` | [OnShell](KarplusKroll/OnShell.lean) |
+| Diagram IIc gives the integrand of (42), corrected | (42) | `tendsto_diagramReg_dirac` | [DiracMatrices](KarplusKroll/DiracMatrices.lean) |
+| It does not give the integrand of (42) as printed | (42) | `not_tendsto_diagramReg_printed_dirac` | [DiracMatrices](KarplusKroll/DiracMatrices.lean) |
+| Prefactor of (42), from IIc and its mirror image | (34), (42) | `tendsto_amplitude_add_mirror_dirac` | [Prefactor](KarplusKroll/Prefactor.lean) |
+
+The theorems whose names end in `_dirac` are for the usual 4 × 4 Dirac matrices. Most results are
+first proved for any four matrices, or elements of an algebra, with
+$\gamma_\mu\gamma_\nu+\gamma_\nu\gamma_\mu=2\delta_{\mu\nu}$.
+
+There is no `sorry`, and the proofs use only the three standard axioms of Lean.
+
+## Conventions and limits
+
+Lean checks the proofs. It does not check that the definitions describe the physics; for that, please
+read the definitions in the files above. These are the choices made:
+
+- **Units and metric** are those of [KK]: $p^2=\mathbf{p}^2-p_0^2$, an on-shell electron has
+  $p^2=-\kappa^2$, and the photon has a small mass $\lambda>0$.
+- **Feynman gauge**, as in [KK].
+- **Regularization.** The inner loop has a Pauli–Villars regulator of mass $M$. The renormalization
+  constant is subtracted at the same $M$, and then $M\to\infty$.
+- **Euclidean momenta.** The rotation $d^4k=i d^4k_E$ is part of the definitions and is not proved.
+  The same holds for the $i\varepsilon$ prescription behind it.
+- **Frame.** The incoming electron of IIc is at rest. Loop momenta are real in the Euclidean sense.
+- **The outer integral over $k$ is not done.** The statements hold for every fixed $k$. The integral
+  itself diverges in the part proportional to $\gamma_\mu$.
+- **Position space.** `positionIIc_eq` is proved for functions with a Fourier inversion formula, for
+  example Schwartz functions, in place of the propagators. For the Feynman propagators themselves
+  the position integrals are only formal, as they are in [KK]. The constant is then carried over to
+  the propagators by definition.
+- **The factor 2 in (42)** comes from the mirror image of IIc, in which the other photon vertex is
+  corrected. The two graphs are not equal as matrices. The mirror image is IIc read backwards, with
+  the momenta of the two electrons exchanged. This leaves the coefficients of $\gamma_\mu$ and of the
+  magnetic-moment term $\sigma_{\mu\nu}(p_1-p_2)_\nu$ unchanged.
+
+**Not done:** the remaining items of the challenge. In particular, there is no proof here of the
+value of IIc, neither of the result in [KK] nor of Petermann's.
+
+## Numerical checks
+
+The scripts in [`checks/`](checks/) are independent of the Lean code. They are numerical or symbolic
+checks, not proofs. They need Python with NumPy and SymPy, and each takes about a minute or less.
+
+- [`moment_IIc.py`](checks/moment_IIc.py) computes the magnetic moment from (42), without using any
+  published value. The table gives the result in units of $(\alpha/\pi)^2$, without the infrared term
+  $-\tfrac12\ln(\lambda^2/\kappa^2)$.
+
+  | | IIc |
+  | --- | --- |
+  | (42) with the corrected sign | −0.56401(1) |
+  | Petermann, closed formula | −0.564021 |
+  | (42) as printed | −1.36965(1) |
+  | Karplus and Kroll, closed formula (61) | −3.177 |
+
+  So the corrected (42) agrees with Petermann's value. The sign alone does not explain the value
+  published in 1950; that calculation must contain another error after (42).
+- [`schwinger_1949.py`](checks/schwinger_1949.py) compares (31) with Eq. (1.94) of Schwinger [S],
+  to which Karplus and Kroll refer in footnote 19. Without the off-shell term the two agree. The
+  off-shell term was added by Karplus and Kroll.
+- [`petermann_1958.py`](checks/petermann_1958.py) evaluates the parameter integrals (2.3)–(2.4) of
+  [P]. Their sum gives −0.56402(1) if the sign of $\mu(J)$, which is also printed wrong, is changed.
+
+## Building
+
+Install Lean with [elan](https://github.com/leanprover/elan), then:
+
+```
+git clone https://github.com/rwst/QED-lean.git
+cd QED-lean
+lake exe cache get
+lake build
+```
+
+The version of Lean and the commits of [Mathlib](https://github.com/leanprover-community/mathlib4)
+and [TauCeti](https://github.com/TauCetiProject/TauCeti) are fixed in the repository. To see which
+axioms a theorem uses, put this in a file `Test.lean` and run `lake env lean Test.lean`:
+
+```lean
+import KarplusKroll.Prefactor
+
+#print axioms KarplusKroll.tendsto_amplitude_add_mirror_dirac
+```
+
+General results on integrals that are missing in Mathlib are in [`ForMathlib/`](ForMathlib/).
+
+## References
+
+- [KK] R. Karplus and N. M. Kroll, *Fourth-order corrections in quantum electrodynamics and the
+  magnetic moment of the electron*, Phys. Rev. 77, 536 (1950).
+- [P] A. Petermann, *Fourth order magnetic moment of the electron*, Nucl. Phys. 5, 677 (1958).
+- [S] J. Schwinger, *Quantum electrodynamics. III*, Phys. Rev. 76, 790 (1949).
+
+## License
+
+[CC0 1.0](LICENSE). Written by Ralf Stephan in collaboration with Claude Code.

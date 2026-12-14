@@ -27,7 +27,7 @@ exchanging the momenta does not change the coefficients of `γ_μ` and of the ma
 ## Main statements
 
 * `KarplusKroll.tendsto_amplitudeReg`: one graph, with the prefactor `(ieα²/8π⁴ħc)(2π)⁴`.
-* `KarplusKroll.Reversal.amplitudeMirrorReg`: the mirror image is the same amplitude, reversed.
+* `KarplusKroll.Reversal.map_amplitudeMirrorReg`: the mirror image is the same amplitude, reversed.
 * `KarplusKroll.tendsto_amplitude_add_mirror`: both graphs give (42) with its prefactor.
 * `KarplusKroll.tendsto_amplitude_add_mirror_dirac`: the same for Dirac matrices.
 -/
