@@ -134,7 +134,7 @@ private lemma tendsto_infraInt :
   filter_upwards [self_mem_nhdsWithin] with lam hl using (infraInt_eq hl).symm
 
 /-- The factor of the outer photon in the infrared term. -/
-private noncomputable def outerInt (lam : ℝ) : ℝ :=
+@[expose] noncomputable def outerInt (lam : ℝ) : ℝ :=
   ∫ v in (0:ℝ)..1, 2 * (1 - v) * (v ^ 2 / (v ^ 2 + lam ^ 2 * (1 - v)))
 
 private lemma ratio_bounds {lam v : ℝ} (hl : 0 < lam) (hv : v ∈ Icc (0:ℝ) 1) :
@@ -210,7 +210,20 @@ private lemma abs_outerInt_sub_one_le {lam : ℝ} (hl : 0 < lam) :
         linarith [hv.1]
     _ = _ := by ring
 
-private lemma tendsto_infra_mul_outer :
+/-- The factor of the outer photon for a vanishing photon mass. -/
+lemma tendsto_outerInt : Tendsto outerInt (𝓝[>] 0) (𝓝 1) := by
+  set C := 2 * ∫ v in (0:ℝ)..1, (√v)⁻¹
+  have hsq : Tendsto (fun lam : ℝ => √lam * C) (𝓝[>] 0) (𝓝 0) := by
+    have : Tendsto (fun lam : ℝ => √lam * C) (𝓝 0) (𝓝 (√0 * C)) :=
+      ((Real.continuous_sqrt.mul continuous_const).tendsto 0)
+    simp only [Real.sqrt_zero, zero_mul] at this
+    exact this.mono_left nhdsWithin_le_nhds
+  have hpos : ∀ᶠ lam : ℝ in 𝓝[>] 0, 0 < lam := self_mem_nhdsWithin
+  have h := squeeze_zero_norm' (f := fun lam => outerInt lam - 1)
+    (hpos.mono fun lam hl => abs_outerInt_sub_one_le hl) hsq
+  simpa using h.add_const 1
+
+lemma tendsto_infra_mul_outer :
     Tendsto (fun lam => -(infraInt lam * outerInt lam) - 1 / 2 * Real.log (lam ^ 2)) (𝓝[>] 0)
       (𝓝 (1 / 2)) := by
   set C := 2 * ∫ v in (0:ℝ)..1, (√v)⁻¹
