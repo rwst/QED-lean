@@ -1,0 +1,22 @@
+# (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+# Released under CC0 1.0 Universal (public-domain dedication).
+# See https://creativecommons.org/publicdomain/zero/1.0/
+
+name = "QEDLean"
+defaultTargets = ["KarplusKroll"]
+
+# Same pins as AoP-lean. Never `lake build TauCeti`: only the modules we import get compiled.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "c1cbf6a9d63f5a80c7184decb358e427c6314ae2"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
+
+# Karplus and Kroll, Phys. Rev. 77, 536 (1950): diagram IIc.
+[[lean_lib]]
+name = "KarplusKroll"
+globs = ["KarplusKroll.+"]
