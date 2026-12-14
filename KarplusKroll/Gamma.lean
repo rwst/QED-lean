@@ -6,8 +6,6 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Module
 
 /-!
 # Euclidean gamma matrices in an abstract algebra

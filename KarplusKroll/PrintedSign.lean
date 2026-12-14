@@ -7,7 +7,6 @@ module
 
 public import KarplusKroll.Scales
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!

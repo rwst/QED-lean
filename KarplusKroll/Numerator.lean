@@ -6,7 +6,6 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import KarplusKroll.Gamma
-import Mathlib.Tactic.Module
 
 /-!
 # The numerator of the one-loop vertex: Karplus–Kroll (30) and (31)

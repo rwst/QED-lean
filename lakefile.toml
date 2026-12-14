@@ -3,7 +3,7 @@
 # See https://creativecommons.org/publicdomain/zero/1.0/
 
 name = "QEDLean"
-defaultTargets = ["KarplusKroll"]
+defaultTargets = ["ForMathlib", "KarplusKroll"]
 
 # Same pins as AoP-lean. Never `lake build TauCeti`: only the modules we import get compiled.
 [[require]]
@@ -15,6 +15,11 @@ rev = "c1cbf6a9d63f5a80c7184decb358e427c6314ae2"
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
+
+# Material that belongs in Mathlib, in Mathlib's directory layout.
+[[lean_lib]]
+name = "ForMathlib"
+globs = ["ForMathlib.+"]
 
 # Karplus and Kroll, Phys. Rev. 77, 536 (1950): diagram IIc.
 [[lean_lib]]
