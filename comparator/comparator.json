@@ -1,0 +1,29 @@
+{
+  "challenge_module": "ChallengeKarplusKroll",
+  "solution_module": "SolutionKarplusKroll",
+  "theorem_names": [
+    "KarplusKroll.tendsto_subtractedIIc",
+    "KarplusKroll.tendsto_subtractedIId",
+    "KarplusKroll.tendsto_subtracted_sum",
+    "KarplusKroll.subtractedIIc_eq_sub",
+    "KarplusKroll.subtractedIIc_add_subtractedIId",
+    "KarplusKroll.subtractedIIcMirror_add_subtractedIIdMirror",
+    "KarplusKroll.charge_condition_iff",
+    "KarplusKroll.mass_condition_iff",
+    "KarplusKroll.not_tendsto_diagramReg_printed_dirac",
+    "KarplusKroll.positionIIc_eq",
+    "KarplusKroll.positionIIcMirror_eq",
+    "KarplusKroll.positionIId_eq",
+    "KarplusKroll.positionIIdMirror_eq",
+    "KarplusKroll.momentumFactor_eq",
+    "KarplusKroll.electronLine_mul_vertexIntegrand",
+    "KarplusKroll.electronLine_mul_selfIntegrand",
+    "KarplusKroll.euclideanGamma_diracGamma",
+    "KarplusKroll.reversal_diracGamma"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

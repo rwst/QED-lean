@@ -1,0 +1,26 @@
+# The certified theorems, one per line. See COMPARATOR.md.
+
+# (42), (43) and their sum from the Feynman rules and the renormalization conditions
+KarplusKroll.tendsto_subtractedIIc
+KarplusKroll.tendsto_subtractedIId
+KarplusKroll.tendsto_subtracted_sum
+# the sum does not depend on the constant subtracted from the vertex
+KarplusKroll.subtractedIIc_eq_sub
+KarplusKroll.subtractedIIc_add_subtractedIId
+KarplusKroll.subtractedIIcMirror_add_subtractedIIdMirror
+# each renormalization condition holds for exactly one number
+KarplusKroll.charge_condition_iff
+KarplusKroll.mass_condition_iff
+# (42) with (31) as printed is not diagram IIc
+KarplusKroll.not_tendsto_diagramReg_printed_dirac
+# the constant and the order of the factors, from the rules in position space
+KarplusKroll.positionIIc_eq
+KarplusKroll.positionIIcMirror_eq
+KarplusKroll.positionIId_eq
+KarplusKroll.positionIIdMirror_eq
+KarplusKroll.momentumFactor_eq
+KarplusKroll.electronLine_mul_vertexIntegrand
+KarplusKroll.electronLine_mul_selfIntegrand
+# the matrices
+KarplusKroll.euclideanGamma_diracGamma
+KarplusKroll.reversal_diracGamma

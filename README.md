@@ -57,6 +57,7 @@ All theorems below are in the namespace `KarplusKroll`.
 | Diagram IIc gives the integrand of (42), corrected | (42) | `tendsto_diagramReg_dirac` | [DiracMatrices](KarplusKroll/DiracMatrices.lean) |
 | It does not give the integrand of (42) as printed | (42) | `not_tendsto_diagramReg_printed_dirac` | [DiracMatrices](KarplusKroll/DiracMatrices.lean) |
 | Prefactor of (42), from IIc and its mirror image | (34), (42) | `tendsto_amplitude_add_mirror_dirac` | [Prefactor](KarplusKroll/Prefactor.lean) |
+| The same, with the renormalization condition as a hypothesis | (24), (42) | `tendsto_subtractedIIc` | [Subtraction](KarplusKroll/Subtraction.lean) |
 | Electron self-energy as an integral over a Feynman parameter | (15)–(18) | `selfReg_eq` | [SelfEnergy](KarplusKroll/SelfEnergy.lean) |
 | The self-energy shifts the mass of an electron at rest | (22) | `selfReg_mul_spinor` | [SelfEnergy](KarplusKroll/SelfEnergy.lean) |
 | The renormalization constants of the self-energy and of the vertex are equal | (24) | `selfB_eq_renormB` | [SelfEnergyRenormalized](KarplusKroll/SelfEnergyRenormalized.lean) |
@@ -64,6 +65,8 @@ All theorems below are in the namespace `KarplusKroll`.
 | Renormalized electron propagator, regulator removed | (22), (23) | `tendsto_correctedProp` | [SelfEnergyRenormalized](KarplusKroll/SelfEnergyRenormalized.lean) |
 | Constant in front of IId, from the rules in position space | (1)–(6), (36d) | `positionIId_eq` | [PositionIId](KarplusKroll/PositionIId.lean) |
 | Diagram IId and its mirror image give (43), with one momentum corrected | (43) | `tendsto_amplitudeIId_add_mirror_dirac` | [PrefactorIId](KarplusKroll/PrefactorIId.lean) |
+| Each renormalization condition fixes exactly one constant | (22), (24) | `charge_condition_iff`, `mass_condition_iff` | [Subtraction](KarplusKroll/Subtraction.lean) |
+| IIc + IId does not depend on the constant subtracted from the vertex | | `subtractedIIc_add_subtractedIId`, `tendsto_subtracted_sum` | [Subtraction](KarplusKroll/Subtraction.lean) |
 | (42) and (43) in units of $(\alpha/\pi)^2$ times the vertex of lowest order | | `prefactor42_smul_integral`, `prefactor43_smul_integral` | [PrefactorIId](KarplusKroll/PrefactorIId.lean) |
 | Absolute convergence of the loop integral of IIc, with a regulator for the outer photon | (42) | `integrable_vertexIIc` | [IIcIntegrable](KarplusKroll/IIcIntegrable.lean) |
 | Magnetic moment of IIc in closed form | compare (61) | `magneticMoment_IIc_dirac` | [DiracMoment](KarplusKroll/DiracMoment.lean) |
@@ -75,7 +78,10 @@ The theorems whose names end in `_dirac` are for the usual 4 × 4 Dirac matrices
 first proved for any four matrices, or elements of an algebra, with
 $\gamma_\mu\gamma_\nu+\gamma_\nu\gamma_\mu=2\delta_{\mu\nu}$.
 
-There is no `sorry`, and the proofs use only the three standard axioms of Lean.
+There is no `sorry`, and the proofs use only the three standard axioms of Lean. The statements on (42)
+and (43) are collected, with all definitions they use and without the proofs, in
+[one file](comparator/ChallengeKarplusKroll.lean). `lake comparator` checks that this repository proves
+exactly these statements; see [COMPARATOR.md](COMPARATOR.md).
 
 ## Conventions and limits
 
@@ -87,6 +93,12 @@ read the definitions in the files above. These are the choices made:
 - **Feynman gauge**, as in [KK].
 - **Regularization.** The inner loop has a Pauli–Villars regulator of mass $M$. The renormalization
   constant is subtracted at the same $M$, and then $M\to\infty$.
+- **Renormalization conditions.** An electron at rest gets no correction of its charge from the vertex at
+  zero momentum transfer, and no correction from the self-energy. So $e$ and $\kappa$ are the measured
+  charge and mass. These are conventions, the ones of [KK]; the subtracted constants follow from them.
+  The value of IIc depends on the first condition. The sum IIc + IId does not: at fixed $k$ and for
+  every $M$, the constant subtracted from the vertex in IIc cancels the one subtracted from the
+  self-energy in IId.
 - **Euclidean momenta.** The rotation $d^4k=i d^4k_E$ is part of the definitions and is not proved.
   The same holds for the $i\varepsilon$ prescription behind it.
 - **Frame.** The incoming electron of IIc is at rest. Loop momenta are real in the Euclidean sense.

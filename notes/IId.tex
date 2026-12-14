@@ -246,7 +246,8 @@ The two finite parts depend on conventions, and the sum depends on fewer of them
  the same number $\delta$ in the vertex and in the self-energy. Each of the two graphs of IIc changes by
  $-\frac\alpha{2\pi}\delta$ times the one-loop moment $\frac\alpha{2\pi}$, and each of the two graphs of
  IId by the opposite amount. So IIc changes by $-\frac\delta2$ and IId by $+\frac\delta2$ in units of
- $(\alpha/\pi)^2$. The sum does not change. The infrared terms are of this kind: for $\lam\to0$ the
+ $(\alpha/\pi)^2$. The sum does not change. In Lean this is proved for the amplitudes, at fixed momentum
+ of the outer photon and for every regulator $M$. The infrared terms are of this kind: for $\lam\to0$ the
  constant $B$ contains $\ln\lam^2$.
 \item \emph{The photon mass.} The finite part of each diagram is what remains when
  $\mp\frac12\ln(\lam^2/\kappa^2)$ is taken away. If another scale is used in the logarithm, the finite
@@ -271,6 +272,7 @@ Ward identity between the two loops & \texttt{selfReg\_sub\_eq\_vertexReg}\\
 \eqref{rest} and the propagator (23), for $M\to\infty$ & \texttt{tendsto\_correctedProp}\\
 constant in front of IId, from the rules & \texttt{positionIId\_eq}\\
 (43) with its prefactor & \texttt{tendsto\_amplitudeIId\_add\_mirror}\\
+IIc + IId does not depend on $B$ & \texttt{subtractedIIc\_add\_subtractedIId}\\
 the factor $-1/4\pi^2$ in \eqref{amp} & \texttt{prefactor43\_smul\_integral}\\
 the magnetic moment \eqref{mom} & \texttt{isMagneticMoment\_IId}\\
 its closed form & \texttt{magneticMoment\_IId}\\

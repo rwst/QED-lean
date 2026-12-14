@@ -328,7 +328,8 @@ private lemma selfBracket_eq (h : EuclideanGamma γ) {u z : ℝ} (hp : dot p p +
 
 end algebra
 
-private lemma dot_mom_ne_zero {a : E4} (ha : a ≠ 0) :
+/-- A momentum `mom κ a` with `a ≠ 0` is off the mass shell. -/
+lemma dot_mom_ne_zero {a : E4} (ha : a ≠ 0) :
     dot (mom κ a) (mom κ a) + (κ : ℂ) ^ 2 ≠ 0 := by
   refine ne_zero_of_re_pos ?_
   have := norm_pos_iff.2 ha
