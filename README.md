@@ -5,13 +5,14 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -->
 # QED-lean
 
-Lean 4 formalization of a part of the fourth-order calculation of the electron's magnetic moment:
-the amplitude of Feynman diagram IIc, Eq. (42) of Karplus and Kroll (1950) [KK], and the magnetic
-moments of the diagrams IIc and IId in closed form.
+Lean 4 formalization of the Feynman diagrams IIc and IId of the fourth-order magnetic moment of the
+electron, from the Feynman rules of QED to the magnetic moments in closed form. The diagrams and their
+amplitudes, Eqs. (42) and (43), are those of Karplus and Kroll (1950) [KK].
 
-The work answers item 1, "Diagrammatic starting point", of *The Mathematical Verification Challenge
-of Feynman Diagram IIc* by A. Unzicker and O. Consa (November 24, 2026). The item asks to derive the
-amplitude of IIc from the Feynman rules of QED, and to compare it with Eq. (42).
+The work is an answer to *The Mathematical Verification Challenge of Feynman Diagram IIc* by
+A. Unzicker and O. Consa (November 24, 2026). It addresses the six requirements of the challenge
+and its historical objective. How, and with which limits, is said in
+[The requirements of the challenge](#the-requirements-of-the-challenge).
 
 ## Result
 
@@ -42,6 +43,61 @@ mass $\lambda$:
 All three values are proved in Lean. The value of IIc is the one of Petermann (1957), that of IId is
 Eq. (57) of [KK], and the sum is the one in item 4 of the challenge. None of the published values is
 used in the proofs.
+
+## The requirements of the challenge
+
+The numbers are those of Section 4 of the challenge.
+
+1. **Diagrammatic starting point.** The amplitude of IIc is derived from the Feynman rules, including
+   its prefactor, and compared with (42). The two agree if the sign in (31) is corrected. With (31) as
+   printed, it is proved that (42) is *not* the amplitude of IIc. The same is done for IId and (43), in
+   which one momentum is printed wrong.
+2. **Derivation and conventions.** The steps from the amplitude to $F_2(0)$ are proved in Lean, except
+   the three named at the end of this item; see [What is proved](#what-is-proved) and the sections on IIc
+   and IId below. The conventions are listed in
+   [Conventions and limits](#conventions-and-limits):
+   - gauge: Feynman gauge;
+   - normalization: the prefactors of (42) and (43) are derived, and the moments are in units of
+     $(\alpha/\pi)^2$;
+   - ultraviolet: a Pauli–Villars regulator $M$ for the inner loop, and a regulator $L$ for the outer
+     photon;
+   - infrared: a photon mass $\lambda$;
+   - renormalization: the conditions of [KK] on the charge and the mass, (24) and (22). They are
+     hypotheses of the theorems, and each fixes exactly one constant;
+   - symmetry: the factor 2 in (42) and (43) comes from the mirror image of each graph;
+   - external legs: the electrons are on the mass shell. Self-energies of the external lines are not
+     part of IIc and IId and are not treated.
+
+   The split between IIc and IId depends on two conventions: the constant subtracted from the vertex,
+   and the scale in the infrared logarithm. It is proved that the sum does not depend on the constant,
+   and how IIc depends on it. With the choices of [KK] one gets the historical values; see the note on
+   IId. Where an equation of [KK] is printed wrong, the correct form is derived, not assumed.
+
+   Three steps are not proved in Lean: the rotation to Euclidean momenta, which is part of the
+   definitions; the exchange of $M\to\infty$ with the integral over the outer momentum $k$; and the
+   position-space derivation of the prefactors for the actual Feynman propagators.
+3. **Analytical result.** The finite part of IIc is proved in closed form, and it is Petermann's value.
+   It is unique under the stated conventions: the conditions fix the constants, a vertex has at
+   most one magnetic moment (`isMagneticMoment_unique_dirac`), and the finite part is what remains
+   after $-\frac12\ln(\lambda^2/\kappa^2)$ is taken away.
+4. **Infrared cancellation.** The infrared terms $\mp\frac12\ln(\lambda^2/\kappa^2)$ of IIc and IId
+   cancel, and the sum is the reference value. The constant that carries them cancels already in the
+   amplitudes, at fixed $k$ and for every $M$.
+5. **Independence.** No published value of IIc, IIc + IId or $C_2$ is used in the proofs or in the
+   scripts, except for comparison. IIc is computed directly, not as a difference.
+6. **Reproducibility.** The proofs are checked by Lean, with Lean, Mathlib and TauCeti at fixed
+   versions; see [Building](#building). The main statements, with all their definitions, are in one
+   file that `lake comparator` checks; see [COMPARATOR.md](COMPARATOR.md). The calculations by hand
+   are in the notes, and the computer algebra behind them is in [`checks/`](checks/).
+
+**Historical objective.** Two equations of [KK] are printed wrong: the sign in (31) and a momentum
+in (43). With (42) as printed, the finite part of IIc is about −1.370 (numerically, see
+[Numerical checks](#numerical-checks)), not the −3.177 of [KK]. So the calculation of 1950 must
+contain another error after (42). That error is not identified here. In Petermann (1958), the term
+$\mu(J)$ of (2.3) is printed with the wrong sign.
+
+In the terms of Section 5 of the challenge, the result is a confirmation of Petermann's IIc and of
+IIc + IId, under the conventions of [KK], up to the three steps named under item 2.
 
 ## What is proved
 
@@ -107,7 +163,8 @@ read the definitions in the files above. These are the choices made:
   $k$. For the magnetic moment the integral over $k$ is done. Its part proportional to $\gamma_\mu$
   diverges, so the outer photon propagator is $1/(k^2+\lambda^2)-1/(k^2+L^2)$, and $L\to\infty$ is
   taken in the magnetic moment only. The limit $M\to\infty$ for the inner loop is taken before the
-  integral over $k$, as in [KK].
+  integral over $k$, as in [KK]. That this gives the same as taking it after the integral is not
+  proved.
 - **Magnetic moment.** It is defined by `IsMagneticMoment` in
   [FormFactors](KarplusKroll/FormFactors.lean). The vertex between solutions of the Dirac equation is a
   combination of $\gamma_\mu$, $\sigma_{\mu\nu}q_\nu$ and $q_\mu$, and the moment is the coefficient $F_2$
@@ -173,6 +230,7 @@ calculation is done by [`iid.py`](checks/iid.py).
 
 The scripts in [`checks/`](checks/) are independent of the Lean code. They are numerical or symbolic
 checks, not proofs. They need Python with NumPy, SymPy and mpmath, and each takes about a minute or less.
+They were last run with Python 3.13, NumPy 2.2, SymPy 1.13 and mpmath 1.3.
 
 - [`iic_to_petermann.py`](checks/iic_to_petermann.py),
   [`iic_closed_form.py`](checks/iic_closed_form.py) and [`iid.py`](checks/iid.py) are the exact
