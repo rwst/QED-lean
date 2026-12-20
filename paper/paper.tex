@@ -32,7 +32,6 @@
 \newcommand{\z}{\zeta(3)}
 \newcommand{\sq}{\sigma_{\mu\nu}q_\nu}
 \newcommand{\gs}[1]{\gamma\!\cdot\!#1}
-\newcommand{\Lean}[1]{\par\smallskip\noindent\textit{Lean:} #1\par\smallskip}
 \newcommand{\hand}{\textsf{[by hand]}\ }
 
 \title{Complete and Lean-formalized proof of the contribution of Feynman diagram IIc to the
@@ -63,7 +62,7 @@
   momentum is printed wrong. Every step from the Feynman rules in momentum space to the closed forms
   is proved in Lean with the three standard axioms only, including the symmetry argument for the
   mirror graphs, and the main statements are certified by Lean's comparator tool. The derivation by hand is written out here; the Lean declarations are
-  listed in the appendix.
+  listed in the last appendix.
 \end{abstract}
 
 \tableofcontents
@@ -125,12 +124,14 @@ belong to the definition of the diagram, as they do in~\cite{KK}:
 \end{enumerate}
 The symmetry that gives the factor $2$ in (42) and (43), that each graph and its mirror image have
 the same magnetic moment, is proved in Lean (Lemma~\ref{lem:mirror}).
-Points marked \hand in the text are not checked in Lean. Everything else is.
+Points marked \hand in the text are not checked in Lean. Everything else is. The text gives the
+proofs in the usual mathematical form; the corresponding Lean declarations are listed in
+Appendix~\ref{app:lean}.
 
-\paragraph{Companion material.} The repository contains three notes with more detail: the derivation
-of Petermann's parameter integrals from (42)~\cite{N1}, their evaluation in closed form~\cite{N2},
-and diagram IId~\cite{N3}. The exact symbolic steps of these notes are repeated by Python scripts
-in the directory \url{checks/}.
+\paragraph{Appendices.} Appendix~\ref{app:petermann} derives Petermann's parameter integrals from
+(42), Appendix~\ref{app:closed} evaluates them in closed form, and Appendix~\ref{app:IId} gives the
+details for diagram IId. These are a second, independent route to the values of IIc and IId; their
+exact symbolic steps are repeated by Python scripts in the directory \url{checks/}.
 
 \section{Conventions and the Feynman rules}\label{sec:rules}
 
@@ -194,17 +195,21 @@ momentum-space form, (11) of~\cite{KK}.
   mirror image, with the corresponding products of propagators.
 \end{theorem}
 
-The proof is Fubini's theorem and Fourier inversion at each of the five vertices; each vertex gives
-$(2\pi)^4$ and a conservation law for the momenta. The theorem fixes the constant and the order of
-the factors. For the Feynman propagators, which are not integrable, the position integrals are only
+\begin{proof}
+  Insert for each propagator the Fourier integral of its momentum-space form. The integrand is then
+  absolutely integrable over all positions and momenta, so by Fubini's theorem the integrals over
+  the five vertices $x_0,\dots,x_4$ can be done first. Each gives $(2\pi)^4$ times a conservation law
+  for the momenta at that vertex (Fourier inversion), and the conservation laws leave the four free
+  momenta $p_1,p_2,k,l$. Collecting the constants gives the factor displayed below, which is
+  $e\alpha^2/\pi^2\hbar c$ with $\alpha=e^2/4\pi\hbar c$.
+\end{proof}
+The theorem fixes the constant and the order of the factors. For the Feynman propagators, which are not integrable, the position integrals are only
 formal; there the theorem is used as the definition of the diagram in momentum space, with
 \[
   \frac{e\alpha^2}{\pi^2\hbar c}
   =\Bigl(\frac{-i}{\hbar c}\Bigr)^5(-ie)^5\Bigl(\frac12\Bigr)^4\Bigl(\frac{\hbar c}2\Bigr)^2
   \Bigl(\frac{-2i}{(2\pi)^4}\Bigr)^6\bigl((2\pi)^4\bigr)^5 .
 \]
-\Lean{\lean{positionIIc_eq}, \lean{positionIIcMirror_eq}, \lean{positionIId_eq},
-\lean{positionIIdMirror_eq}, \lean{momentumFactor_eq}.}
 
 In the integral over $d^4p_1\,d^4p_2$ the potential and the wave functions only select the external
 momenta. From now on the incoming electron has the momentum $p_2$ and the outgoing one $p_1$, both on
@@ -261,9 +266,10 @@ $\gamma_\mu$ does not, and for it the outer photon is regulated in the same way 
 
 For momenta $p',p''$ of the electron, not necessarily on the mass shell, the inner loop of IIc is
 \[
-  \Lambda^M_\nu(p',p'')=i\int d^4l\,\Bigl[\frac1{l^2+\lam^2}-\frac1{l^2+M^2}\Bigr]
-  \sum_\rho\gamma_\rho S(p'-l)\gamma_\nu S(p''-l)\gamma_\rho .
+  \Lambda^M_\nu(p',p'')=\int d^4l\,\Bigl[\frac1{l^2+\lam^2}-\frac1{l^2+M^2}\Bigr]
+  \sum_\rho\gamma_\rho S(p'-l)\gamma_\nu S(p''-l)\gamma_\rho ,
 \]
+with $d^4l=i\,d^4l_E$.
 In IIc it appears with $p'=p_2-k$ and $p''=p_2$. With Feynman parameters $u,v$ the denominators
 combine into a power of
 \begin{equation}\label{Lp}
@@ -296,11 +302,42 @@ The paper prints $s=+1$.
   C$, the numerator is $4\kappa^2h(u)\gamma_\nu+2K_\nu$ with $s=-1$. With $s=+1$ it is this minus
   $4(1-u)\bigl[(p'^2+\kappa^2)(1-uv)+(p''^2+\kappa^2)(1-u+uv)\bigr]\gamma_\nu$.
 \end{theorem}
-\Lean{\lean{numerator_corrected}, \lean{numerator_printed}.}
+\begin{proof}
+  The contraction identities
+  $\sum_\rho\gamma_\rho\gamma_\alpha\gamma_\rho=-2\gamma_\alpha$,
+  $\sum_\rho\gamma_\rho\gamma_\alpha\gamma_\beta\gamma_\rho=4\delta_{\alpha\beta}$ and
+  $\sum_\rho\gamma_\rho\gamma_\alpha\gamma_\beta\gamma_\delta\gamma_\rho=-2\gamma_\delta\gamma_\beta\gamma_\alpha$
+  follow from the Clifford relation. With them the numerator is
+  \[
+    2\,\gs{P''}\gamma_\nu\gs{P'}-4i\kappa(P'+P'')_\nu-2\kappa^2\gamma_\nu .
+  \]
+  Now insert $P'$, $P''$ and write $i\gs{p'}=a-\kappa$, $i\gs{p''}=b-\kappa$. Every product is
+  brought into the order of the terms of $K_\nu$ with
+  $\gs x\gamma_\nu=2x_\nu-\gamma_\nu\gs x$ and $\gs x\gs y=2x\cdot y-\gs y\gs x$, and the squares
+  are removed with $(i\gs p)^2=-p^2$, that is, $a^2-2\kappa a=-(p'^2+\kappa^2)$ and
+  $b^2-2\kappa b=-(p''^2+\kappa^2)$. These squares are the origin of the off-shell term. Comparing
+  coefficients gives the first statement. The second follows because the term with $s$ enters
+  $2K_\nu$ with the factor $2s$, and $2(+1)-2(-1)=4$.
+\end{proof}
 
 The term with $s$ vanishes if both $p'$ and $p''$ are on the mass shell. In IIc, $p'=p_2-k$ is not.
 So on the mass shell (31) agrees with Schwinger's Eq.~(1.94)~\cite{S49}, to which~\cite{KK} refer,
 but inside IIc the sign matters. From now on $K_\nu$ denotes (31) with $s=-1$.
+
+\paragraph{The loop integral.} Write the difference of the photon propagators as
+$\int_{\lam^2}^{M^2}ds\,(l^2+s)^{-2}$, combine the denominators with $u,v$, and shift $l$. The
+regulated integrand decreases like $|l|^{-6}$, so all integrals converge absolutely and the order of
+the integrations may be changed. The terms of the numerator without $l$ give
+$4\kappa^2h(u)\gamma_\nu+2K_\nu$ by Theorem~\ref{thm:numerator}; the term quadratic in $l$ is
+$-l^2\gamma_\nu$ and gives a logarithm, which is finite only in the difference of the two photon
+masses. With $\int d^4l_E\,(l^2+\Lambda^2)^{-3}=\pi^2/2\Lambda^2$ the result is
+\begin{equation}\label{loop}
+  \Lambda^M_\nu(p',p'')=2\pi^2i\int_0^1u\,du\int_0^1dv\,\Bigl\{\bigl(K_\nu+2\kappa^2h(u)\gamma_\nu\bigr)
+  \Bigl(\frac1{\Lambda'^2}-\frac1{\Lambda'^2_M}\Bigr)-\gamma_\nu\ln\frac{\Lambda'^2_M}{\Lambda'^2}\Bigr\},
+\end{equation}
+where $\Lambda'^2_M$ is $\Lambda'^2$ with $M$ in place of $\lam$. This is (27) of~\cite{KK} after the
+integration over $l$, with the regulator. For $p',p''$ of the form $p_2+{}$real vector the real part
+of $\Lambda'^2$ is positive, so all denominators and logarithms are defined.
 
 \subsection{Renormalization of the vertex}
 
@@ -325,7 +362,16 @@ Karplus and Kroll, Eq.~(24). It says that $e$ is the measured charge.
   and $\Lambda_{0,M}^2$ is $\Lambda_0^2$ with $M$ in place of $\lam$. More generally, between on-shell
   spinors of the electron at rest, $\Lambda^M_\mu(p_2,p_2)=-2\pi^2iB_M\gamma_\mu$ for every $\mu$.
 \end{theorem}
-\Lean{\lean{charge_condition_iff}, \lean{spinor_vertexReg_onShell}.}
+\begin{proof}
+  At $p'=p''=p_2$ on the mass shell, $\Lambda'^2=\Lambda_0^2$ and $\Lambda'^2_M=\Lambda_{0,M}^2$.
+  Between the spinors, $K_\nu$ vanishes: each of its terms has the factor $a$ on the left, the
+  factor $b$ on the right, a factor $p'^2+\kappa^2$ or $p''^2+\kappa^2$, or a factor $p'-p''$. So
+  \eqref{loop} gives $\bar\psi'\Lambda^M_\mu(p_2,p_2)\psi=-2\pi^2iB_M\,\bar\psi'\gamma_\mu\psi$, and
+  the charge condition reads $(-2\pi^2iB_M-Z)\,\bar\psi'\gamma_4\psi=0$. For $Z=-2\pi^2iB_M$ it holds.
+  Conversely, the conditions on the spinors say $\bar\psi'\gamma_4=\bar\psi'$ and $\gamma_4\psi=\psi$,
+  and in the Dirac representation $\psi=\bar\psi'^{\mathsf T}=(1,0,0,0)^{\mathsf T}$ satisfies them
+  with $\bar\psi'\gamma_4\psi=1$, so $Z=-2\pi^2iB_M$.
+\end{proof}
 
 \begin{theorem}[Eq.~(32)]\label{thm:32}
   For any $p'=p_2-k$, $p''=p_2$ with real $k$, and $\lam,\kappa>0$,
@@ -340,7 +386,22 @@ Karplus and Kroll, Eq.~(24). It says that $e$ is the measured charge.
     -\frac{2\kappa^2h(u)}{\Lambda'^2\Lambda_0^2}\Bigr].
   \end{equation}
 \end{theorem}
-\Lean{\lean{vertexReg_eq} (the loop integral, (27)), \lean{tendsto_vertexReg_sub} (the limit).}
+\begin{proof}
+  Add $2\pi^2iB_M\gamma_\nu$, written as an integral over $u$ and $v$, to \eqref{loop}. The terms with
+  $M$ combine to
+  \[
+    -\frac{K_\nu}{\Lambda'^2_M}+2\kappa^2h(u)\gamma_\nu\Bigl(\frac1{\Lambda_{0,M}^2}-\frac1{\Lambda'^2_M}\Bigr)
+    -\gamma_\nu\ln\frac{\Lambda'^2_M}{\Lambda_{0,M}^2} .
+  \]
+  The difference $\Lambda'^2_M-\Lambda_{0,M}^2=\Lambda'^2-\Lambda_0^2$ does not depend on $M$, and
+  $\Lambda_{0,M}^2\to\infty$ for $u<1$, so these terms tend to $0$ for $M\to\infty$; they are
+  bounded by an integrable function of $u,v$ independent of $M$, so the limit may be taken under the
+  integral. The remaining terms are
+  $K_\nu/\Lambda'^2-2\kappa^2h(u)\gamma_\nu(\Lambda'^2-\Lambda_0^2)/\Lambda'^2\Lambda_0^2
+  +\gamma_\nu\ln(\Lambda'^2/\Lambda_0^2)$, and
+  $\ln(\Lambda'^2/\Lambda_0^2)=(\Lambda'^2-\Lambda_0^2)\int_0^1dz/(\Lambda_0^2+(\Lambda'^2-\Lambda_0^2)z)$.
+  This is $\Phi_\nu$.
+\end{proof}
 
 The bracket $\Phi_\nu$ is the one of (42). For complex $p'$ the real part of $\Lambda'^2$ is
 positive, so all denominators are nonzero.
@@ -373,8 +434,15 @@ and fixes every $\gamma_\mu$; it reads a graph backwards.
   with the bracket \eqref{bracket}, and $p'=p_2-k$, $p''=p_2$ in $K_\nu$ and $\Lambda'^2$. This is the integrand and the prefactor of
   Eq.~(42) of~\cite{KK}, with $s=-1$ in (31).
 \end{theorem}
-\Lean{\lean{tendsto_subtractedIIc}; the same with $Z_M=-2\pi^2iB_M$ inserted:
-\lean{tendsto_amplitude_add_mirror_dirac}, \lean{tendsto_diagramReg_dirac}.}
+\begin{proof}
+  By Theorem~\ref{thm:charge}, $Z_M=-2\pi^2iB_M$. The factors of $G^M_{Z_M}$ other than the vertex part
+  do not depend on $M$, and by Theorem~\ref{thm:32} the vertex part
+  $\Lambda^M_\nu(p_2-k,p_2)+2\pi^2iB_M\gamma_\nu$ tends to $2\pi^2i\int u\,du\int dv\,\Phi_\nu$. So
+  $G^M_{Z_M}\to\frac{e\alpha^2}{\pi^2\hbar c}\,2\pi^2i\,I_{42}$. The map $\rho$ is linear and continuous,
+  and $\rho(\tilde G^M_{Z_M})$ is $G^M_{Z_M}$ factor by factor (see below), so it has the same limit.
+  The sum tends to $\frac{4ie\alpha^2}{\hbar c}I_{42}$, and
+  $4i=\frac{i(2\pi)^4}{4\pi^4}$.
+\end{proof}
 
 The renormalization constant is not put in by hand: the theorem assumes only the charge condition,
 and Theorem~\ref{thm:charge} shows that this fixes $Z_M$. The reversed mirror graph with exchanged
@@ -392,7 +460,6 @@ side of Theorem~\ref{thm:42}.
 \end{theorem}
 The proof computes the difference of the two limits. It is a multiple of $\gamma_4$, and the factor
 is an explicit integral over $u,v$ that does not vanish under the stated conditions.
-\Lean{\lean{not_tendsto_diagramReg_printed_dirac}.}
 
 Theorem~\ref{thm:42} compares $G$ with the mirror graph in another frame: the mirror graph there has
 the \emph{outgoing} electron at rest. The magnetic moment (Section~\ref{sec:moment}) is defined with
@@ -414,10 +481,6 @@ outgoing electron $p_1$.
   second term has the form factors $F_1$, $F_2$ of the first and the opposite $H$. So IIc with its
   mirror image has the magnetic moment of $V^{\rm IIc}$, the vertex built from (42).
 \end{lemma}
-\Lean{\lean{reflConj_gamma}, \lean{reflConj_amplitudeMirror} (\texttt{Reflection},
-\texttt{MirrorMoment}), \lean{tendsto_amplitudeReg_add_amplitudeMirror},
-\lean{HasFormFactors.mirror}, \lean{isMagneticMoment_IIc_add_mirror},
-\lean{magneticMoment_IIc_add_mirror_dirac}.}
 \begin{proof}
   Let $w=n-e$ and let $R$ be the reflection $Rv=v-2(w\cdot v)\,w/w^2$. Since $|n|=|e|$, $Rn=e$ and
   $Re=n$. Let $\gamma_5=\gamma_1\gamma_2\gamma_3\gamma_4$ and $U=\gamma_5\gs w$. From the Clifford
@@ -450,10 +513,9 @@ outgoing electron $p_1$.
   $\frac12V$ therefore has the form factors $F_1$, $F_2$ and $0$, so its magnetic moment is that of
   $V$.
 \end{proof}
-The same holds for IId, where the self-energy has no free index and is simply covariant,
-$U\Sigma^M(p)U^{-1}=\Sigma^M(Rp)$ (Lean: \lean{reflConj_selfLoopP},
-\lean{isMagneticMoment_IId_add_mirror}, \lean{magneticMoment_IId_add_mirror_dirac} in
-\texttt{MirrorIId}).
+The same holds for IId, with the same proof. The self-energy has no free index and is simply
+covariant, $U\Sigma^M(p)U^{-1}=\Sigma^M(Rp)$, by the substitution $l\to Rl$ and $US(p)U^{-1}=S(Rp)$;
+the subtracted terms are covariant too, because $U(i\gs p+\kappa)U^{-1}=i\gs{(Rp)}+\kappa$.
 
 \section{Diagram IId: Eqs.~(22), (23) and (43)}\label{sec:IId}
 
@@ -461,17 +523,19 @@ $U\Sigma^M(p)U^{-1}=\Sigma^M(Rp)$ (Lean: \lean{reflConj_selfLoopP},
 
 The inner loop of IId is
 \[
-  \Sigma^M(p)=i\int d^4l\,\Bigl[\frac1{l^2+\lam^2}-\frac1{l^2+M^2}\Bigr]\sum_\rho\gamma_\rho
+  \Sigma^M(p)=\int d^4l\,\Bigl[\frac1{l^2+\lam^2}-\frac1{l^2+M^2}\Bigr]\sum_\rho\gamma_\rho
   S(p-l)\gamma_\rho ,
 \]
-the regulated form of (15). With one Feynman parameter,
+the regulated form of (15), again with $d^4l=i\,d^4l_E$. With one Feynman parameter
+(Appendix~\ref{app:IId}),
 \[
   \Sigma^M(p)=-2\pi^2i\int_0^1du\,\bigl[(1-u)P+\kappa(1+u)\bigr]\ln\frac{\Lambda_M^2}{\Lambda^2},
   \qquad P=i\gs p+\kappa,
 \]
 with $\Lambda^2=\Lambda_0^2+(p^2+\kappa^2)u(1-u)$ of (18a) and $\Lambda_M^2$ the same with $M$ in place
-of $\lam$ (Lean: \lean{selfReg_eq}). This is (16)--(21) of~\cite{KK} with the regulator; see
-also~\cite{N3}.
+of $\lam$. This is (16)--(21) of~\cite{KK} with the regulator. We write
+$\Sigma^M(p)=-2\pi^2i\,f_M(P)$, where $f_M$ is the integral over $u$; it is a function of the matrix
+$P$, since $p^2+\kappa^2=-P(P-2\kappa)$.
 
 \begin{definition}[mass condition]
   A number $\delta$ satisfies the \emph{mass condition} at $M$ if
@@ -485,7 +549,12 @@ self-energy, so $\kappa$ is the measured mass.
   $\delta=-2\pi^2i\,\delta m_M$ with
   $\delta m_M=\int_0^1\kappa(1+u)\ln(\Lambda_{0,M}^2/\Lambda_0^2)\,du$.
 \end{theorem}
-\Lean{\lean{mass_condition_iff}, \lean{selfReg_mul_spinor}, \lean{selfReg_eq}.}
+\begin{proof}
+  For $p=p_2$ we have $p^2+\kappa^2=0$, so $\Lambda^2=\Lambda_0^2$ and $\Lambda_M^2=\Lambda_{0,M}^2$, and
+  $P\psi=0$. So $\Sigma^M(p_2)\psi=-2\pi^2i\,\delta m_M\,\psi$, and the condition reads
+  $(-2\pi^2i\,\delta m_M-\delta)\psi=0$. A nonzero $\psi$ with $P\psi=0$ exists, for example
+  $(1,0,0,0)^{\mathsf T}$ in the Dirac representation.
+\end{proof}
 
 \subsection{The same constant as in IIc}
 
@@ -493,14 +562,22 @@ After the mass shift, the self-energy has a term proportional to $P=i\gs p+\kapp
 renormalization of the propagator. Its constant is the constant $B_M$ of the vertex:
 
 \begin{theorem}[Ward identity]\label{thm:ward}
-  For every $M$, the constant of $P$ in $\Sigma^M$ equals $B_M$; the two integrands differ by the
+  For every $M$, the constant of $P$ in $f_M$ equals $B_M$; the two integrands differ by the
   derivative $\frac{d}{du}\{-u(1-u)\ln\Lambda_0^2-\frac12u^2\}$, whose integral does not depend on the
   photon mass. Moreover, at finite momentum transfer and finite $M$,
   $\Sigma^M(p')-\Sigma^M(p'')=i(p'-p'')_\mu\Lambda^M_\mu(p',p'')$ for all $p'$, $p''$ of the form
   $p_2+{}$real vector.
 \end{theorem}
-\Lean{\lean{selfB_eq_renormB}, \lean{selfReg_sub_eq_vertexReg}.}
-
+\begin{proof}
+  The constant of $P$ is $f_M'(0)$, computed in Appendix~\ref{app:IId}; the derivative of the
+  bracket stated there gives the first claim. For the second, $S(p)=-(i\gs p+\kappa)^{-1}$, so
+  \[
+    S(p'-l)-S(p''-l)=S(p'-l)\,i\gs{(p'-p'')}\,S(p''-l).
+  \]
+  Insert this in $\Sigma^M(p')-\Sigma^M(p'')$. The regulated integrals converge absolutely for such
+  $p',p''$, so the difference may be taken under the integral, and the result is
+  $i(p'-p'')_\mu\Lambda^M_\mu(p',p'')$.
+\end{proof}
 The second identity shows that the signs and factors of the two loops fit together. It is
 footnote~15 of~\cite{KK} in exact form.
 
@@ -519,7 +596,15 @@ footnote~15 of~\cite{KK} in exact form.
 \end{theorem}
 The term $-2\pi^2iB_M\,S(p)$ is $+Z_M S(p)=-Z_M\,S(p)(i\gs p+\kappa)S(p)$ with the constant
 $Z_M=-2\pi^2iB_M$ of the vertex: it is the subtraction of $Z_M(i\gs p+\kappa)$ from the self-energy.
-\Lean{\lean{tendsto_correctedProp}.}
+\begin{proof}
+  Since $S(p)=-P^{-1}$ and $p^2+\kappa^2\ne0$ for real $k\ne0$, $P$ is invertible, and with
+  $\delta_M=-2\pi^2i\,f_M(0)$ (Theorem~\ref{thm:mass}) and $B_M=f_M'(0)$ (Theorem~\ref{thm:ward}) the
+  left side is $-2\pi^2i\,[f_M(P)-f_M(0)-Pf_M'(0)]P^{-2}$. Appendix~\ref{app:IId} writes
+  $f_M(P)-f_M(0)-Pf_M'(0)$ as $P^2$ times a parameter integral; the part with $\lam$ is $P^2\bar S(p)$,
+  and the part with $M$, the same integral with $\Lambda_{0,M}^2$ in place of $\Lambda_0^2$, tends to
+  $0$ by dominated convergence, because $\Lambda_{0,M}^2\ge\kappa^2u^2$ and $\Lambda_{0,M}^2\to\infty$
+  for $u<1$.
+\end{proof}
 
 \subsection{Eq.~(43)}
 
@@ -540,7 +625,13 @@ The integrand of $d^4k$ of one graph of IId, with $\delta$ and $Z$ subtracted, i
   This is Eq.~(43) of~\cite{KK}, except that there the second numerator is printed with $p_1-k$
   instead of $p_2-k$.
 \end{theorem}
-\Lean{\lean{tendsto_subtractedIId}, \lean{tendsto_amplitudeIId_add_mirror_dirac}.}
+\begin{proof}
+  By Theorems~\ref{thm:mass} and~\ref{thm:charge}, $\delta_M=-2\pi^2i\,\delta m_M$ and
+  $Z_M=-2\pi^2iB_M$. Since $S(p)(i\gs p+\kappa)S(p)=-S(p)$, the middle factor of $D^M$ is
+  $S(p)(\Sigma^M(p)-\delta_M)S(p)-2\pi^2iB_M\,S(p)$, which tends to $-2\pi^2i\,\bar S(p)$ by
+  Theorem~\ref{thm:23}. As in the proof of Theorem~\ref{thm:42}, the reversed mirror graph has the same
+  limit, and $2\cdot\frac{e\alpha^2}{\pi^2\hbar c}(-2\pi^2i)=-\frac{ie\alpha^2}{4\pi^4\hbar c}(2\pi)^4$.
+\end{proof}
 
 The momentum in (43) is a misprint only: in the next step, (54), it is correct.
 
@@ -560,14 +651,20 @@ it is $-Z\gamma_\nu$ at the same place in the same product:
   the sum of the four graphs of IIc and IId tends to the sum of (42) and (43) for \emph{every} choice of
   $Z_M$, provided $\delta_M$ satisfies the mass condition.
 \end{theorem}
-\Lean{\lean{subtractedIIc_eq_sub}, \lean{subtractedIIc_add_subtractedIId},
-\lean{subtractedIIcMirror_add_subtractedIIdMirror}, \lean{tendsto_subtracted_sum}.}
+\begin{proof}
+  The integrand is linear in the vertex part, which gives the first formula. In $D^M_{\delta,Z}$ the
+  term with $Z$ is $-Z\,S(p)(i\gs p+\kappa)S(p)=+Z\,S(p)$, so $D^M_{\delta,Z}=D^M_{\delta,0}$ plus the
+  same expression with the opposite sign, and the sum does not depend on $Z$. The mirror graphs are
+  the same with the factors in the other order. For the consequence, take $Z=Z_M=-2\pi^2iB_M$, which
+  satisfies the charge condition, and apply Theorems~\ref{thm:42} and~\ref{thm:43}.
+\end{proof}
 
 The second term in $G^M_Z$ is $Z$ times the one-loop vertex. So if $B$ is replaced by $B+\beta$ in both
-diagrams, IIc changes by $-\beta/2$ and IId by $+\beta/2$ in units of $(\alpha/\pi)^2$, with $B$
-normalized as in (23) of~\cite{KK}, where it appears as $1-(\alpha/2\pi)B$; the sum does not
-change~\cite{N3}. The separate values of IIc and IId therefore depend on
-two conventions:
+diagrams, with $B$ normalized as in (23) of~\cite{KK}, where it appears as $1-(\alpha/2\pi)B$, then
+each of the two graphs of IIc changes by $-\frac\alpha{2\pi}\beta$ times the one-loop moment
+$\frac\alpha{2\pi}$, and each of the two graphs of IId by the opposite amount. In units of
+$(\alpha/\pi)^2$, IIc changes by $-\beta/2$ and IId by $+\beta/2$, and the sum does not change. The
+separate values of IIc and IId therefore depend on two conventions:
 \begin{enumerate}
   \item the constant subtracted from the vertex: here, as in~\cite{KK} and~\cite{P57}, the one fixed
     by the charge condition, that is, by the electron on the mass shell;
@@ -592,8 +689,9 @@ unit vectors $n$ and $e=(0,0,0,1)$; both are on the mass shell, $p_j^2=-1$, and 
   \]
   with the projectors $\Pi(n)=1+\gs n$ on the solutions of the Dirac equation.
 \end{definition}
-By the Gordon identity, $\gamma_\mu=\frac{(p_1+p_2)_\mu}{2i}-\frac12\sq$ between such spinors
-(Lean: \lean{gordon}), so the Dirac vertex $\gamma_\mu$ has the magnetic coefficient $-\frac12$, and
+By the Gordon identity, $\gamma_\mu=\frac{(p_1+p_2)_\mu}{2i}-\frac12\sq$ between such spinors,
+which follows from $\gamma_\mu\gamma_\nu=\delta_{\mu\nu}+i\sigma_{\mu\nu}$ and the Dirac equations
+$\Pi(n)(1-\gs n)=0=(1-\gs e)\Pi(e)$, so the Dirac vertex $\gamma_\mu$ has the magnetic coefficient $-\frac12$, and
 a vertex $\gamma_\mu+V_\mu$ has the magnetic moment $1+F_2$ in units of the Bohr magneton. So $F_2$ is
 the anomalous moment.
 
@@ -606,7 +704,20 @@ the anomalous moment.
 \begin{theorem}[uniqueness]\label{thm:unique}
   For Dirac matrices a vertex has at most one magnetic moment.
 \end{theorem}
-\Lean{\lean{isMagneticMoment_unique_dirac}.}
+\begin{proof}
+  It suffices that the form factors are unique for $n\ne\pm e$; then the limits in the definition are
+  unique. Let $X_\mu=a\gamma_\mu+b\,\sigma_{\mu\nu}q_\nu+c\,(n-e)_\mu$ with
+  $\Pi(n)X_\mu\Pi(e)=0$ for all $\mu$; we show $a=b=c=0$. Write $w=n-e$, $\zeta=n\cdot e\ne\pm1$,
+  $\Pi=\Pi(n)$, $\Pi'=\Pi(e)$. By the Gordon identity,
+  $\Pi X_\mu\Pi'=\Pi\bigl[\frac a2(n+e)_\mu+c\,w_\mu+(b-\frac a2)\sigma_{\mu\nu}q_\nu\bigr]\Pi'$. We
+  use $\Pi\gs n=\Pi$, $\gs e\,\Pi'=\Pi'$, $\Pi\gs e\,\Pi=2\zeta\Pi$, hence
+  $\Pi\Pi'\Pi=2(1+\zeta)\Pi\ne0$, so $\Pi\Pi'\ne0$; here $\Pi\ne0$, because for a unit vector $t\perp n$,
+  $\gs t\,\Pi\,\gs t=1-\gs n$ and $\Pi+(1-\gs n)=2$. Contracting with $w_\mu$ gives $c\,w^2\Pi\Pi'=0$, so
+  $c=0$. Let $t\ne0$ be orthogonal to $n$ and $e$. Contracting with $t_\mu$ gives
+  $(b-\frac a2)\Pi\,\sigma_{\mu\nu}t_\mu q_\nu\Pi'=0$, and
+  $\Pi\,\gs t\,\gs w\,\Pi'=-2\gs t\,(1-\gs n)\Pi'\ne0$, since $(1-\gs n)\Pi'(1-\gs n)=2(1-\zeta)(1-\gs n)$;
+  so $b=\frac a2$. Contracting with $(n+e)_\mu$ then gives $a(1+\zeta)\Pi\Pi'=0$, so $a=0$.
+\end{proof}
 
 So $F_2(0)$ is well defined, and any value we obtain is the only one.
 
@@ -619,7 +730,8 @@ $L\to\infty$ to exist, and Theorems~\ref{thm:IIc} and~\ref{thm:IId} prove that i
 limit the regulator only multiplies the integrand by $(L^2-\lam^2)/(k^2+L^2)\to1$, and the magnetic
 parts converge without it: the terms with three denominators have no $l^2$ in their magnetic part,
 so the limit $L\to\infty$ of its parameter integral is the integral without the regulator, and the
-terms with four denominators converge absolutely without any regulator~\cite{N1}.
+terms with four denominators converge absolutely without any regulator
+(Appendix~\ref{app:petermann}).
 
 \paragraph{Justification of the definition of $F_2(0)$.} The form factors are defined between
 electrons that are exactly on the mass shell, so no off-shell continuation is involved. Momentum
@@ -641,16 +753,32 @@ with the bracket \eqref{bracket} of (42), and $V^{\rm IId}$ likewise from (43) w
   $-\frac{e}{\hbar c}(2\pi)^4\,(\alpha/\pi)^2\,V^{\rm IIc}$; the same holds for (43) and $V^{\rm IId}$.
   Here $-\frac{e}{\hbar c}(2\pi)^4\gamma_\mu$ is the vertex of lowest order.
 \end{theorem}
-\Lean{\lean{prefactor42_smul_integral}, \lean{prefactor43_smul_integral}.}
+\begin{proof}
+  The prefactor of (42) is $\frac{ie\alpha^2}{4\pi^4\hbar c}(2\pi)^4$ (Theorem~\ref{thm:42}), and
+  $d^4k=i\,d^4k_E$ gives a second factor $i$. So (42) is
+  $-\frac{e\alpha^2}{4\pi^4\hbar c}(2\pi)^4\int d^4k_E\,I_{42}
+  =-\frac e{\hbar c}(2\pi)^4\bigl(\frac\alpha\pi\bigr)^2\frac1{4\pi^2}\int d^4k_E\,I_{42}$. For (43) the
+  prefactor has the opposite sign, which is the factor $-1/4\pi^2$ in $V^{\rm IId}$.
+\end{proof}
 
 So the magnetic moments of $V^{\rm IIc}$ and $V^{\rm IId}$ are the contributions to $a_e$ in units of
 $(\alpha/\pi)^2$. As a check of the normalization, the same rules give for the one-loop vertex the
-moment $\alpha/2\pi$ of Schwinger~\cite{N1} \hand.
+moment $\alpha/2\pi$ of Schwinger (Appendix~\ref{app:petermann}) \hand.
 
 \paragraph{Convergence.} In Lean a divergent integral has the value $0$, so convergence has to be
-proved. The integral over $k$ in $V^{\rm IIc}$ converges absolutely for $\lam>0$, $L\ge\lam$ and $|n|=1$
-(Lean: \lean{integrable_vertexIIc}); for $V^{\rm IId}$ this is proved inside the proof of
-Theorem~\ref{thm:IId}.
+proved. The integral over $k$ in $V^{\rm IIc}$ and $V^{\rm IId}$ converges absolutely for $\lam>0$,
+$L\ge\lam$ and $|n|=1$. With $D_j=(p_j-k)^2+1$ we have $D_1=k^2-2i\,n\cdot k$, so
+$|D_1|^2=k^4+4(n\cdot k)^2$, and the same with $e$ for $D_2$. The outer photon with its regulator is at
+most a constant times $(1+|k|)^{-4}$; the numerators of $S(p_1-k)$ and $S(p_2-k)$ are at most a
+constant times $1+|k|$; and the bracket of (42), integrated over $u,v$, is at most a constant times
+$1+|k|$, because $|\Phi_\nu|\le C(1+|k|)\bigl(1+[uv(1-uv)]^{-1/2}\bigr)$. So the integrand is bounded
+by a constant times $|D_1|^{-1}|D_2|^{-1}(1+|k|)^{-1}\le\frac12(|D_1|^{-2}+|D_2|^{-2})(1+|k|)^{-1}$.
+This is integrable: for large $k$ it decreases like $|k|^{-5}$, and near $k=0$, with $x$ the component
+of $k$ along $n$ and $r$ the length of the rest, $\int dx\,(4x^2+r^4)^{-1}=\pi/2r^2$ is integrable
+over $\mathbb R^3$. In $V^{\rm IId}$ the product $S(p_2-k)\Phi_\nu$ is replaced by $\bar S(p_2-k)$.
+Its denominator is $u(1-u)z\,(D_2+m_z^2)$ with $m_z^2=\Lambda_0^2/u(1-u)z\ge c/z$ for some $c>0$, since
+$\lam>0$, and $|D_2+m_z^2|\ge\max(|D_2|,m_z^2)$. With this the integrand, as a function of $k$, $u$ and
+$z$ together, is bounded by an integrable function in the same way.
 
 \section{The magnetic moment of IIc}\label{sec:IIc}
 
@@ -661,18 +789,21 @@ Theorem~\ref{thm:IId}.
     -\frac{67}{24}+\frac{\pi^2}{18}+\frac{\pi^2}3\ln2-\frac12\z=-0.5640209413\ldots
   \]
 \end{theorem}
-\Lean{\lean{magneticMoment_IIc_dirac}; for any $\gamma_\mu$ in a complete normed algebra:
-\lean{magneticMoment_IIc}.}
+The theorem holds for any $\gamma_\mu$ with the Clifford relation in a complete normed algebra, with the
+same proof.
 
-We describe the proof. The full details are in the Lean files \url{KarplusKroll/IIc*.lean}; a second,
-independent derivation by computer algebra, through Petermann's list of integrals, is given
-in~\cite{N1,N2} and summarized at the end of this section.
+We describe the proof; every step is proved in Lean (Appendix~\ref{app:lean}). A second,
+independent derivation, through Petermann's list of integrals and checked by computer algebra, is
+given in Appendices~\ref{app:petermann} and~\ref{app:closed} and summarized at the end of this
+section.
 
-\paragraph{Step 1: Dirac algebra.} Between the on-shell spinors, with the Dirac equation
-$S(p_2-k)(i\gs{(p_2-k)}+1)=-D_2$, where $D_j=(p_j-k)^2+1=k^2-2p_j\cdot k$, the integrand of (42)
-reduces to six simple terms (Lean: \lean{shell_integrand_eq}, \lean{line_mul_reduced}). Terms with a
-factor $k_\nu$ in place of $\gamma_\nu$ cancel the denominator $D_1$, depend on $p_2$ alone, and have
-no magnetic moment (\lean{isMagneticMoment_termN}).
+\paragraph{Step 1: Dirac algebra.} Write $S(p_j-k)=N_j/D_j$ with $N_j=i\gs{(p_j-k)}-1$ and
+$D_j=(p_j-k)^2+1=k^2-2p_j\cdot k$. Between the on-shell spinors, with the Dirac equation in the form
+$N_2(i\gs{(p_2-k)}+1)=-D_2$, the integrand of (42) reduces to six simple terms
+(Appendix~\ref{app:petermann}, where the same reduction gives Petermann's terms). Terms with a
+factor $k_\nu$ in place of $\gamma_\nu$ cancel the denominator $D_1$, because
+$\bar\psi_1\,i\gs k\,N_1=\bar\psi_1D_1$; they depend on $p_2$ alone, so they are multiples of
+$\gamma_\mu$ and have no magnetic moment.
 
 \paragraph{Step 2: integration by parts.} The logarithm in (42) is removed by
 \[
@@ -683,20 +814,22 @@ valid because $\Lambda'^2=\Lambda_0^2$ at $v=0$ for $p''$ on the shell. Then all
 rational functions of $k$ with the denominators $k^2+\lam^2$, $D_1$, $D_2$ and $\Lambda'^2$.
 
 \paragraph{Step 3: the integral over $k$.} The denominators are combined with Feynman parameters,
-$k=ap_1+bp_2+l$. The shift of $k$ by a complex vector moves the contour of $k_4$ and crosses no
-pole (file \texttt{ImaginaryShift}); the exchange of the parameter integrals with the integral over
-$k$ is justified by absolute convergence (file \texttt{FeynmanFubini}). The magnetic part of each term is then an
-integral over parameters. The terms fall into three groups: those with the photon and one electron
-propagator (\lean{isMagneticMoment_termA}), those with the photon and both electron propagators
-(\lean{isMagneticMoment_pair_fixed}, \lean{isMagneticMoment_pair_regulator}), and the one in which a
-factor $k^2$ cancels the photon propagator (\lean{isMagneticMoment_regulated}). The renormalization
-term is
+$k=ap_1+bp_2+l$. Since $p_1,p_2$ are imaginary, the combined denominator is
+$k^2-2i\,N\cdot k+m=(k-iN)^2+N^2+m$ with real $N$ and $m>0$. Its integral equals the one at $N=0$:
+rotate $N$ to the fourth axis and move the contour of $k_4$ by $iN_4$; no pole is crossed, because the
+real part $k^2+m$ is positive. So
+$\int d^4k_E\,(k^2-2i\,N\cdot k+m)^{-4}=\pi^2/6(N^2+m)^2$, and the moments of $k$ follow in the same
+way. The parameter integrals may be exchanged with the integral over $k$ because everything
+converges absolutely. The magnetic part of each term is then an integral over parameters
+(Appendix~\ref{app:petermann}, table of magnetic parts). The terms fall into three groups: those with
+the photon and one electron propagator, those with the photon and both electron propagators, and the
+one in which a factor $k^2$ cancels the photon propagator. The renormalization term is
 \[
   \mu(H)=\int_0^1\frac{u\,h(u)}{u^2+\lam^2(1-u)}\,du
   =-\frac12\ln\lam^2-\frac54+o(1)\qquad(\lam\to0)
 \]
-(\lean{isMagneticMoment_termH}). It is the only term with an infrared divergence. Together this gives
-the moment for fixed $\lam>0$ (\lean{isMagneticMoment_IIc}).
+(Appendix~\ref{app:petermann}). It is the only term with an infrared divergence. Together this gives
+the moment for fixed $\lam>0$.
 
 \paragraph{Step 4: the limit $\lam\to0$.} Let $u,v$ be the parameters of the inner loop and $U,y$
 those of the outer loop, and
@@ -710,35 +843,41 @@ For $\lam\to0$ the moment without $\mu(H)$ is the integral over $[0,1]^4$ of
  -\bigl(1-u+u^2(1-v)^2\bigr)\,\frac{(1-y)\,c_0(1-c_0)}{v(1-uv)c_0^2+yu} .
 \end{align*}
 Its absolute value, and that of the integrand for $0<\lam\le1$, is at most a constant times
-$[u(1-u)v(1-v)Uy(1-y)]^{-1/2}$, which is integrable. So the limit can be taken under the integral
-(\lean{tendsto_integral_kerR_add_kerD}, \lean{tendsto_momentIIc}).
+$[u(1-u)v(1-v)Uy(1-y)]^{-1/2}$, which is integrable. So the limit can be taken under the integral, by dominated convergence.
 
 \paragraph{Step 5: two variables.} Substitute
 \[
   a=\frac{yu}{1-uv+yuv},\qquad v=\frac p{1-a(1-p)},\qquad Y=1-pU .
 \]
 Then $u$ runs from $a$ to $1$ and $p$ from $1-Y$ to $1$, and both integrals are elementary. What
-remains is a function of $(a,Y)\in[0,1]^2$, rational except for $\ln a$ and $\ln\frac{1-aY}{1-Y}$
-(\lean{integral_kerR_zero}, \lean{integral_kerD_zero}, \lean{integral_kerR_add_kerD}).
+remains is a function of $(a,Y)\in[0,1]^2$, rational except for $\ln a$ and $\ln\frac{1-aY}{1-Y}$.
 
 \paragraph{Step 6: one variable.} In the integral over $Y$ only one combination is not elementary,
 \[
-  \int_0^1\frac{1-a}{1-(1-a)Y}\,\ln\frac{1-aY}{1-Y}\,dY=\Li_2(a)-\Li_2\Bigl(\frac{2a-1}a\Bigr)
+  \int_0^1\frac{1-a}{1-(1-a)Y}\,\ln\frac{1-aY}{1-Y}\,dY=\Li_2(a)-\Li_2\Bigl(\frac{2a-1}a\Bigr),
 \]
-(\lean{integral_phiIIc}). In the last integral over $a$, most terms have a primitive in $\ln a$,
+because
+$(\ln(1-Y)-\ln(1-aY))(\ln(1-(1-a)Y)-\ln a)+\Li_2\bigl(\frac{2a-1}a\frac{1-Y}{1-aY}\bigr)
+-\Li_2\bigl(a\frac{1-Y}{1-aY}\bigr)$ is a primitive in $Y$, as differentiation shows, and its values
+at $Y=1$ and $Y=0$ give the right side. In the last integral over $a$, most terms have a primitive in $\ln a$,
 $\ln(1-a)$ and these two dilogarithms; they give $-\frac{37}{24}+\frac{\pi^2}{18}$. The rest is
 \[
   \int_0^1\!da\,\Bigl\{-\frac16\,\frac{\ln^2a}{1-a}-\frac43\,\frac{\ln a\ln(1-a)}{1-a}
   -\frac23\,\frac{\ln^2a-\ln^2(1-a)}{2a-1}\Bigr\}
   =\frac{\pi^2}3\ln2-\frac12\z,
 \]
-because the three integrals without the factors are $2\z$, $\z$ and $-\frac74\z-\frac{\pi^2}2\ln2$
-(\lean{integral_lastIIc}). With $\mu(H)$ this is Theorem~\ref{thm:IIc}:
+because the three integrals without the factors are $2\z$, $\z$ and $-\frac74\z-\frac{\pi^2}2\ln2$.
+The first two follow by expansion in a series. In the third the integrand is symmetric under
+$a\to1-a$, and $a=(1+y)/2$ turns it into
+$\int_0^1[\ln^2(1+y)-\ln^2(1-y)-2\ln2\,(\ln(1+y)-\ln(1-y))]\,dy/y$; here
+$\int_0^1\ln^2(1+y)\,dy/y=\frac14\z$ (Appendix~\ref{app:closed}), $\int_0^1\ln^2(1-y)\,dy/y=2\z$ and
+$\int_0^1(\ln(1+y)-\ln(1-y))\,dy/y=\frac{\pi^2}4$. With $\mu(H)$ this is Theorem~\ref{thm:IIc}:
 $-\frac{37}{24}-\frac54=-\frac{67}{24}$.
 
-\paragraph{Petermann's terms.} The second derivation~\cite{N1,N2} follows Petermann~\cite{P58}.
-Acting with the bracket on $\psi(p_2)$ and using the Dirac equation, $S_2K_\nu\psi_2$ splits into
-Petermann's terms (2.2) (Lean: \lean{K31_mul_spinor}); the integral over $k$ then gives his list
+\paragraph{Petermann's terms.} The second derivation (Appendices~\ref{app:petermann}
+and~\ref{app:closed}) follows Petermann~\cite{P58}. Acting with the bracket on $\psi(p_2)$ and using
+the Dirac equation, $N_2K_\nu\psi_2$ splits into Petermann's terms (2.2); the integral over $k$ then
+gives his list
 (2.3) of ten parameter integrals plus $\mu(H)$, \emph{except that $\mu(J)$ is printed there with the
 wrong sign}. The ten integrals are evaluated in closed form by reduction to hyperlogarithms with the
 letters $0,1,2$; the script \url{checks/iic_closed_form.py} does this exactly and compares every term
@@ -776,10 +915,7 @@ $\mu(A_1)$, in a note added in proof of~\cite{P58}, agrees with the first line.
     m(\lam)-\frac12\ln\lam^2\ \xrightarrow{\lam\to0}\ \frac{11}{24}-\frac{\pi^2}{18}=-0.0899780\ldots
   \]
 \end{theorem}
-\Lean{\lean{magneticMoment_IId_dirac}, \lean{magneticMoment_IId}, \lean{isMagneticMoment_IId},
-\lean{tendsto_momentIId}.}
-
-\begin{proof}[Outline]
+\begin{proof}[Outline; the details are in Appendix~\ref{app:IId}]
 The last denominator of (43) is $u(1-u)z(D_2+m_z^2)$ with $m_z^2=\Lambda_0^2/(u(1-u)z)$. Combining the
 three denominators with the weights $vw$ for $D_1$, $v(1-w)$ for $D_2+m_z^2$ and $1-v$ for the photon,
 $k=vw\,p_1+v(1-w)p_2+l$ and the denominator is $l^2+\Delta$ with
@@ -827,13 +963,11 @@ every $M$.
     m(\lam)\ \xrightarrow{\lam\to0}\ -\frac73+\frac{\pi^2}3\ln2-\frac12\z=-0.6539989636\ldots
   \]
 \end{theorem}
-\Lean{\lean{magneticMoment_IIc_add_IId_dirac}, \lean{magneticMoment_IIc_add_IId}.}
 
 The theorem is proved from Theorems~\ref{thm:IIc} and~\ref{thm:IId}: the moment of a sum is the
 sum of the moments, and the logarithms cancel. With Lemma~\ref{lem:mirror} and its analogue for
 IId, the same value is the magnetic moment of the four graphs, IIc and IId each with its mirror
-image, evaluated from the Feynman rules with the incoming electron at rest (Lean:
-\lean{magneticMoment_IIc_add_IId_mirrors_dirac}). So the combined value follows from the two separate
+image, evaluated from the Feynman rules with the incoming electron at rest. So the combined value follows from the two separate
 ones, as~\cite{UC} require, and not the other way round.
 
 \section{The requirements of the challenge}\label{sec:challenge}
@@ -908,7 +1042,7 @@ are derived, and where they differ from the derivation, this is stated.
 \paragraph{6. Reproducibility.} The Lean proofs are checked by the Lean kernel; the versions of Lean,
 Mathlib and TauCeti are fixed in the repository, and the build is one command
 (Appendix~\ref{app:lean}). The main statements are certified by \texttt{lake comparator}. The computer
-algebra of the companion notes is in \url{checks/}: \url{iic_to_petermann.py} (from (42) to
+algebra of Appendices~\ref{app:petermann}--\ref{app:IId} is in \url{checks/}: \url{iic_to_petermann.py} (from (42) to
 Petermann's integrals), \url{iic_closed_form.py} (their closed form, with a numerical check of every
 term), \url{iid.py} (IId), \url{moment_IIc.py} (a numerical evaluation of the moment from (42)),
 \url{schwinger_1949.py} and \url{petermann_1958.py}. They were last run with Python~3.13, NumPy~2.2,
@@ -939,6 +1073,523 @@ The question is that of A.~Unzicker and O.~Consa~\cite{UC}. The Lean formalizati
 algebra and this text were produced with Claude Code (Anthropic).
 
 \appendix
+\section{From (42) to Petermann's parameter integrals}\label{app:petermann}
+
+Petermann~\cite{P58} writes the contribution of IIc to the magnetic moment as a list of integrals over
+parameters between $0$ and $1$, his Eqs.~(2.3) and (2.4), without the derivation. We give the
+derivation, from (42) with the corrected sign in (31). All of Petermann's terms follow, point by point
+in the integrand, with one exception: the term $\mu(J)$ is printed with the wrong overall sign. The
+algebra is checked exactly by the script \url{checks/iic_to_petermann.py}. No value of the magnetic
+moment is used.
+
+\subsection{The amplitude}
+
+We use the conventions of Section~\ref{sec:moment}, with $\kappa=1$; the outgoing electron has $p_1$
+and the incoming one $p_2$, both on the mass shell, with
+$\bar\psi_1(i\gs{p_1}+1)=0=(i\gs{p_2}+1)\psi_2$, and $q=p_1-p_2$. Put
+\[
+  N_j=i\gs{(p_j-k)}-1,\qquad D_j=(p_j-k)^2+1=k^2-2p_j\cdot k,
+\]
+so that $S(p_j-k)=N_j/D_j$. By Theorem~\ref{thm:units}, (42) divided by the amplitude
+$-\frac e{\hbar c}(2\pi)^4\bar\psi_1\gamma_\mu\psi_2$ of the Dirac vertex is
+\begin{equation}\label{ampA}
+  \begin{aligned}
+    \Bigl(\frac\alpha\pi\Bigr)^{\!2}\,\frac1{4\pi^2}&\int d^4k_E\int_0^1\!\!u\,du\int_0^1\!\!dv\;
+    \frac{\gamma_\nu N_1\gamma_\mu N_2}{(k^2+\lam^2)D_1D_2}\\
+    &\times\Bigl\{\frac{K_\nu}{\Lambda'^2}+\gamma_\nu(\Lambda'^2-\Lambda_0^2)
+    \Bigl[\int_0^1\!\frac{dz}{\Lambda_0^2+(\Lambda'^2-\Lambda_0^2)z}
+    -\frac{2h(u)}{\Lambda'^2\Lambda_0^2}\Bigr]\Bigr\},
+  \end{aligned}
+\end{equation}
+with $\Lambda_0^2=u^2+\lam^2(1-u)$ and, for $p'=p_2-k$ and $p''=p_2$,
+$\Lambda'^2=\Lambda_0^2+u^2v(1-v)k^2+u(1-u)v\,D_2$. The outer regulator is left out here; it is
+treated in Section~\ref{sec:petermann-limits}.
+
+\paragraph{The magnetic moment.} To first order in $q$, the matrix element of \eqref{ampA} has the
+form $F\gamma_\mu+\mathcal S\,\sq+H q_\mu$. By the Gordon identity the Dirac moment corresponds to
+$\mathcal S=-\frac12$, so a term $\mathcal S\,\sq$ is the anomalous moment $-2\mathcal S$. The term
+$Hq_\mu$ has no moment; it cancels in the sum with the mirror image (Lemma~\ref{lem:mirror}). We
+write $[X_\mu]$ for the coefficient $\mathcal S$ of a matrix $X_\mu$. In units of $(\alpha/\pi)^2$,
+\begin{equation}\label{muA}
+  \mu=-\frac1{2\pi^2}\int d^4k_E\int_0^1\!\!u\,du\int_0^1\!\!dv\,[\,\cdots]
+\end{equation}
+with the integrand of \eqref{ampA} in the bracket.
+
+\subsection{The terms}
+
+We act with the bracket in \eqref{ampA} on $\psi_2$ and use $N_2(i\gs{(p_2-k)}+1)=-D_2$. With the
+corrected sign in (31),
+\begin{align*}
+  N_2K_\nu\psi_2={}&D_2\bigl\{\underbrace{(1-u^2)\gamma_\nu}_{A_1}
+  +\underbrace{i(1-u)(1-uv)(2p_2-k)_\nu}_{A_2}
+  +\underbrace{i(1-u+2uv)(1-uv)k_\nu}_{A_3}\bigr\}\psi_2\\
+  &+N_2\bigl\{\underbrace{-(1-u)(1-uv)D_2\,\gamma_\nu}_{B}
+  +\underbrace{iu(1+u)(1-2v)k_\nu}_{C}
+  +\underbrace{(1-u+u^2v(1-v))k^2\gamma_\nu}_{D}\\
+  &\qquad+\underbrace{u(1-u)\,\tfrac i2[\gamma_\nu,\gs k]}_{E}\bigr\}\psi_2 .
+\end{align*}
+These are Petermann's terms (2.2), with the same $v$. The letters $A,\dots,J$ are his names for the
+terms; $F$, $H$ and $J$ below are not the form factors of Section~\ref{sec:moment}. The other terms
+of \eqref{ampA} are
+\[
+  F=\gamma_\nu\int_0^1\!dz\,\frac{u^2v(1-v)k^2+u(1-u)vD_2}{\Lambda_0^2+(\Lambda'^2-\Lambda_0^2)z},
+  \qquad J=\frac{2h(u)}{\Lambda'^2}\,\gamma_\nu,\qquad H=-\frac{2h(u)}{\Lambda_0^2}\,\gamma_\nu .
+\]
+
+\paragraph{Terms without a magnetic moment.} Since $\bar\psi_1\,i\gs k\,N_1=\bar\psi_1D_1$, a factor
+$k_\nu$ in place of $\gamma_\nu$ cancels the denominator $D_1$. The integral then depends on the
+momentum $p_2$ only and gives a multiple of $\gamma_\mu$. So $A_3$ and $C$ do not contribute.
+
+\paragraph{The term $E$.} Moving $\gs k$ to the left and using the Dirac equation,
+\[
+  N_2\,\tfrac i2[\gamma_\nu,\gs k]\,\psi_2
+  =\bigl\{-D_2\gamma_\nu-2N_2\gamma_\nu-2i\,p_{2\nu}N_2+i\,k_\nu N_2\bigr\}\psi_2 .
+\]
+The last term does not contribute. The first three give the three terms $E_1,E_2,E_3$ of $\mu(E)$ in
+(2.3) of~\cite{P58}.
+
+\paragraph{Magnetic parts of the numerators.} Only four matrices remain. After the Feynman parameters
+are introduced, $k=ap_1+bp_2+l$, the odd powers of $l$ drop out, and $l_\mu l_\nu$ becomes
+$\frac14\delta_{\mu\nu}l^2$. With $c=a+b$:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+matrix $X_\mu$ & magnetic part $[X_\mu]$ & used in\\
+\midrule
+$\gamma_\nu N_1\gamma_\mu\gamma_\nu$ & $-2(1-c)$ & $A_1,\ E_1$\\
+$i\gs{(2p_2-k)}\,N_1\gamma_\mu$ & $2a$ & $A_2$\\
+$\gamma_\nu N_1\gamma_\mu N_2\gamma_\nu$ & $2c(1-c)$ & $B,\ D,\ E_2,\ F,\ H,\ J$\\
+$2i\,\gs{p_2}\,N_1\gamma_\mu N_2$ & $-l^2$ & $E_3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only the last one contains $l^2$. So the magnetic part of the integral over $k$ converges for large
+$k$.
+
+\subsection{The integral over \texorpdfstring{$k$}{k}}
+
+Set $\lam=0$ for the moment. Then
+\[
+  \Lambda'^2=uv(1-uv)\,\bigl[k^2-2\varrho\,p_2\cdot k+\mathcal M\bigr],\qquad
+  \varrho=\frac{1-u}{1-uv},\qquad \mathcal M=\frac{u}{v(1-uv)} .
+\]
+We combine the denominators with Feynman parameters $x_1,x_2,y$ for $D_1,D_2,\Lambda'^2$, and the rest
+of the weight for $k^2$. Then $a=x_1$, $b=x_2+\varrho y$, and the denominator is $l^2+\Delta$ with
+\[
+  \Delta=c^2+ab\,q^2+y\mathcal M .
+\]
+The shift from $k$ to $l$ is complex in the fourth component; it moves the contour of $k_4$ and
+crosses no pole (Section~\ref{sec:IIc}, Step~3). The term with $q^2$ is of second order, so we set
+$q=0$ in $\Delta$. The integrals are
+\[
+  \int\!\frac{d^4l}{(l^2+\Delta)^3}=\frac{\pi^2}{2\Delta},\qquad
+  \int\!\frac{d^4l}{(l^2+\Delta)^4}=\frac{\pi^2}{6\Delta^2},\qquad
+  \int\!\frac{l^2\,d^4l}{(l^2+\Delta)^4}=\frac{\pi^2}{3\Delta} .
+\]
+With the factors $2!$ and $3!$ of the Feynman formula, a magnetic part $\mathcal S_0+\mathcal S_2l^2$
+gives $\pi^2\mathcal S_0/\Delta$ for three denominators, and
+$\pi^2(\mathcal S_0/\Delta^2+2\mathcal S_2/\Delta)$ for four. Petermann's parameters $w,t,x$ are the
+following:
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+denominators & parameters & Jacobian & used in\\
+\midrule
+$k^2,\ D_1,\ \Lambda'^2$ & $x_1=w(1-t)$, $y=wt$ & $w$ & $A_1,A_2,B,E_1,F_2$\\
+$D_1,\ D_2,\ \Lambda'^2$ & $x_1=1-w$, $x_2=w(1-t)$, $y=wt$ & $w$ & $D,F_1$\\
+$k^2,\ D_1,\ D_2,\ \Lambda'^2$ & $x_1=x(1-w)$, $x_2=xw(1-t)$, $y=xwt$ & $x^2w$ & $E_2,E_3,J$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $F_1$ and $F_2$ are the parts of $F$ with $k^2$ and $D_2$. For them the denominator is
+$z\,uv(1-uv)[k^2-2\varrho\,p_2\cdot k+\mathcal M/z]$.
+
+\subsection{Result}
+
+Put $s=1-uv$ and $b_t=1-u+u(1-v)(1-t)$. In this notation Petermann's $\beta\alpha^{-1}$ is $b_t/s$,
+and his $1-w(1-\beta\alpha^{-1})$ is $b_{wt}/s$. For the three cases of the table above, $c=wb_t/s$,
+$c=b_{wt}/s$, and $c=x\,b_{wt}/s$. His functions (2.4) are
+\begin{gather*}
+  T_z=\frac{s}{uts+zwv\,b_t^2},\qquad T'_z=\frac{ws}{utws+zv\,b_{wt}^2},\qquad T=T_1,\quad T'=T'_1,\\
+  T_j=\frac{wv\,s^3}{(utws+xv\,b_{wt}^2)^2},\qquad T'_j=\frac{wxs}{utws+xv\,b_{wt}^2}.
+\end{gather*}
+Inserting everything in \eqref{muA}, we find that $\mu$ is the sum of the integrals from $0$ to $1$
+over all parameters of
+\begin{align*}
+  \mu(A_1)&=(1-u^2)(1-c)\,T, & \mu(A_2)&=-(1-u)(1-t)ws\,T,\\
+  \mu(B)&=(1-u)s\,c(1-c)\,T, & \mu(D)&=-(1-u+u^2v(1-v))\,c(1-c)\,T',\\
+  \mu(E_1)&=-u(1-u)(1-c)\,T, & \mu(E_2)&=2u(1-u)\,c(1-c)\,T_j,\\
+  \mu(E_3)&=-u(1-u)\,T'_j, & \mu(J)&=-2h(u)\,c(1-c)\,T_j,\\
+  \mu(F_1)&=-u^2v(1-v)\,c(1-c)\,T'_z, & \mu(F_2)&=-u(1-u)v\,c(1-c)\,T_z,
+\end{align*}
+and of $\mu(H)$ below. These are the integrands (2.3) of~\cite{P58}, where $v$ is replaced by $1-v$,
+except that $\mu(J)$ is printed there with a plus sign. The sign must be minus: $J$ and $E_2$ contain
+the same matrix $\gamma_\nu N_1\gamma_\mu N_2\gamma_\nu$, with the factors $2h(u)$ and $-2u(1-u)$, and
+$\mu(E_2)$ is positive. In (3.13) Petermann gives the lower bound $-1.26$ for the sum of $\mu(J)$ and
+$\mu(E_2)$. With the printed sign this sum would be positive, so the sign in (2.3) seems to be only a
+misprint.
+
+\paragraph{The term $H$.} The denominators are $k^2$, $D_1$, $D_2$, so $\Delta=c^2$, and $da\,db$
+becomes $c\,dc$. The integral over $k$ gives $\pi^2\int_0^12c(1-c)\,c\,dc/c^2=\pi^2$. Therefore
+\[
+  \mu(H)=\int_0^1\frac{u\,h(u)}{u^2+\lam^2(1-u)}\,du
+  =-\frac12\ln\frac{\lam^2}{\kappa^2}-\frac54+o(1)\qquad(\lam\to0),
+\]
+because $\int_0^1u\,du/(u^2+\lam^2(1-u))=-\frac12\ln\lam^2+o(1)$ and $\int_0^1(1+\frac u2)\,du=\frac54$.
+This is $\mu(H)$ of (2.3).
+
+\paragraph{A check of the normalization.} The one-loop vertex with the same rules is
+\[
+  -\frac{\alpha}{4\pi^3}\int d^4k_E\,\frac{\gamma_\nu N_1\gamma_\mu N_2\gamma_\nu}{k^2D_1D_2}.
+\]
+The integral above gives $\mathcal S=-\frac{\alpha}{4\pi}$, that is, the moment $\frac{\alpha}{2\pi}$
+of Schwinger.
+
+\subsection{Convergence and limits}\label{sec:petermann-limits}
+
+This subsection is not checked by the script.
+
+\paragraph{Convergence at $\lam=0$.} Let $\mathcal N(t)=[\,ut(1-t)w(1-u)v\,]^{-1/2}$. We have
+$b_{wt}\ge b_t\ge1-u$ and $b_{wt}\ge b_t\ge(1-t)s$, so $b_t/\sqrt s\ge[(1-u)(1-t)]^{1/2}$. With
+$A+B\ge2\sqrt{AB}$,
+\[
+  T_z\le\tfrac12z^{-1/2}\mathcal N(t),\qquad T'_z\le\tfrac12z^{-1/2}\mathcal N(t),\qquad
+  T'_j\le\tfrac12x^{1/2}\mathcal N(t),
+\]
+and these bounds are integrable. For $T_j$ put $A=utw$ and $B=xv\,b_{wt}^2/s$, and use
+$B/(A+B)^2\le A^{-3/4}B^{-1/4}$:
+\[
+  c\,T_j=\frac{ws}{b_{wt}}\,\frac{B}{(A+B)^2}
+  \le w\,(utw)^{-3/4}(xv)^{-1/4}\,[(1-u)(1-t)]^{-3/4},
+\]
+which is integrable. Since $0\le c\le1$, all ten integrals converge absolutely.
+
+\paragraph{The limit $\lam\to0$.} The photon mass only adds positive terms to $\Delta$, and the
+numerators do not depend on it. So the integrands for $\lam>0$ are bounded by those for $\lam=0$, and
+the limit can be taken inside. Two points need a remark. In $D$ and $F_1$ the numerator contains $k^2$,
+and $k^2/(k^2+\lam^2)=1-\lam^2/(k^2+\lam^2)$. The correction is $\lam^2$ times an integral with four
+denominators. That integral is bounded as for $T_j$, with an additional factor $z^{-1/4}$ for $F_1$.
+In $H$ the integral over $k$ changes by $O(\lam)$, and $\lam\ln\lam\to0$.
+
+\paragraph{Large $k$.} The coefficient of $\gamma_\mu$ in \eqref{ampA} diverges logarithmically. To
+define the integral, multiply the integrand by $(L^2-\lam^2)/(k^2+L^2)$, the outer regulator of
+Section~\ref{sec:moment}, and let $L\to\infty$ in the magnetic part. This adds one Feynman parameter
+$x_0$ with the mass term $L^2x_0$ in $\Delta$. For the terms with three denominators there is no $l^2$
+in the magnetic part, and $(L^2-\lam^2)\int dx_0\,\mathcal S_0/(\Delta+L^2x_0)^2\to\mathcal S_0/\Delta$. The bounds above allow us to
+exchange the limit with the other integrals. The terms with four denominators converge without this
+factor.
+
+The integrals over the parameters are evaluated in Appendix~\ref{app:closed}.
+
+\section{The parameter integrals in closed form}\label{app:closed}
+
+Here the ten integrals of Appendix~\ref{app:petermann} are done exactly. Their values, term by term,
+are the table at the end of Section~\ref{sec:IIc}; the sum, with $\mu(H)$, is
+$-\frac{67}{24}+\frac{\pi^2}{18}+\frac{\pi^2}3\ln2-\frac12\z-\frac12\ln(\lam^2/\kappa^2)$, the value of
+Theorem~\ref{thm:IIc}, found here by a different route. The exact steps are checked by the script
+\url{checks/iic_closed_form.py}.
+
+\subsection{Reduction to two variables}
+
+We start from the integrands (2.3) of Petermann, with the corrected sign of $\mu(J)$. They are
+functions of $u,v,w,t$, and of $x$ or $z$ in some terms. All variables run from $0$ to $1$. In this
+appendix $v$ is Petermann's $v$, which is $1-v$ in Appendix~\ref{app:petermann}, and $s=1-u+uv$.
+
+In the terms with $T$ and $T_z$ we replace $t$ by $\tau=uvt/s$. In the terms with $T'$, $T'_z$, $T_j$,
+$T'_j$ we use $\tau=uvtw/s$. The denominators then depend on two variables only, up to a factor:
+\[
+  T_z\,dt=\frac{d\tau}{u\,(\tau+zwV)},\quad T'_z\,dt=\frac{d\tau}{u\,(\tau+zV)},\quad
+  T'_j\,dt=\frac{x\,d\tau}{u\,(\tau+xV)},\quad T_j\,dt=\frac{v(1-v)\,d\tau}{u\,(\tau+xV)^2},
+\]
+with $V=v(1-v)(1-\tau)^2$. For given $\tau$ and $v$ the condition $t\le1$, or $tw\le1$, is
+\[
+  u\ge a=\frac{\tau}{\tau+v(1-\tau)} .
+\]
+The integrals over $u$ from $a$ to $1$, and over $w,x,z$, are elementary. In the terms with $T'$,
+$T'_z$, $T_j$, $T'_j$ the integrand times $dt/d\tau$ does not depend on $w$, so $w$ gives the factor
+$1-\tau s/(uv)$. What remains is an integral over $\tau$ and $v$ from $0$ to $1$. The integrand is a
+rational function of $\tau,v$ times products of the two logarithms $\ln a$ and $\ln(1+V/\tau)$.
+
+The important point is the factorization
+\begin{equation}\label{fac}
+  \tau+V=\bigl(1-v(1-\tau)\bigr)\bigl(\tau+v(1-\tau)\bigr).
+\end{equation}
+It makes all denominators and all arguments of logarithms linear in $v$.
+
+\subsection{The integral over \texorpdfstring{$v$}{v}}
+
+For a word $\omega=s_1\dots s_n$ of numbers let
+\[
+  L_{s_1s_2\dots s_n}(x)=\int_0^x\frac{dy}{y-s_1}\,L_{s_2\dots s_n}(y),\qquad L(x)=1\ \text{for the
+  empty word},\qquad L_{0\dots0}(x)=\frac{\ln^nx}{n!} .
+\]
+By \eqref{fac}, with $b=-\tau/(1-\tau)$ and $c=1/(1-\tau)$,
+\[
+  \ln a=-L_b(v),\qquad \ln\Bigl(1+\frac V\tau\Bigr)=L_b(v)+L_{c}(v),
+\]
+and $L_b L_{c}=L_{bc}+L_{cb}$, $L_b^2=2L_{bb}$. So the
+integrand is $\sum_\omega R_\omega(v)L_\omega(v)$, where the $R_\omega$ are rational with poles at
+$0,1,b,c$. Partial fractions and integration by parts give a primitive of the same form:
+$L_\omega/(v-s)$ has the primitive $L_{s\omega}$, and other powers lower the length of $\omega$.
+
+We need the primitive at $v=0$ and $v=1$. At both ends single terms have poles and logarithms. We
+expand the $L_\omega$ in powers of $v$, or of $1-v$ and $\ln(1-v)$. The script checks that all singular
+terms cancel. The constant term in the expansion of $L_\omega$ at $v=1$ is denoted by
+$\mathcal C_\omega$. It is $L_\omega(1)$ if $\omega$ does not begin with the letter $1$.
+
+\subsection{The integral over \texorpdfstring{$\tau$}{tau}}
+
+We use $t=1-\tau$ as the last variable, so $b=-(1-t)/t$ and $c=1/t$. With $s_0=1$ and
+$s_{n+1}=0$,
+\[
+  d\mathcal C_{s_1\dots s_n}=\sum_{i=1}^n\mathcal C_{s_1\dots\hat s_i\dots s_n}\,
+  \bigl[d\ln(s_{i-1}-s_i)-d\ln(s_i-s_{i+1})\bigr],
+\]
+where $d\ln0$ is read as $0$. This standard formula follows by integration by parts; see for
+instance~\cite{Pa}. The differences of the letters $0,1,b,c$ are
+\[
+  b=-\frac{1-t}t,\quad b-1=-\frac1t,\quad c=\frac1t,\quad c-1=\frac{1-t}t,\quad
+  c-b=\frac{2-t}t .
+\]
+They contain only the factors $t$, $1-t$ and $2-t$. For $t\to0$ the letters $b$ and $c$ go
+to infinity, so $dy/(y-b)$ and $dy/(y-c)$ are $O(t)\,dy$ and $\mathcal C_\omega\to0$ for all
+words that contain $b$ or $c$. Therefore every $\mathcal C_\omega$ is a combination of
+functions $L_{\omega'}(t)$ with letters $0,1,2$ and integer coefficients. So only numbers
+$L_{\omega'}(1)$ with these three letters can appear in the end.
+
+The sum of the ten terms becomes a single integral,
+\begin{equation}\label{oneB}
+\begin{aligned}
+  \int_0^1\!dt\,\Bigl\{&\frac{19}t-\frac94-\frac{19t}8
+  +\Bigl[\frac{57}{t^2}-\frac{55}{2t}-\frac3{t-2}-\frac{67}8-4t\Bigr]L_1\\
+  &+\Bigl[\frac{190}{t^3}-\frac{447}{2t^2}+\frac{40}t+\frac{13}4+\frac t2+6t^2\Bigr]L_{11}
+  +\bigl[1+2t-2t^2\bigr]L_{01}\\
+  &-\Bigl[\frac{152}{t^3}-\frac{180}{t^2}+\frac{32}t+2+2t+4t^2\Bigr]L_{21}\\
+  &+\Bigl[\frac{190}{t^4}-\frac{320}{t^3}+\frac{135}{t^2}\Bigr]L_{111}
+  -\Bigl[\frac{152}{t^4}-\frac{256}{t^3}+\frac{108}{t^2}\Bigr]L_{121}\Bigr\},
+\end{aligned}
+\end{equation}
+with $L_\omega=L_\omega(t)$, for example $L_1=\ln(1-t)$, $L_{11}=\frac12\ln^2(1-t)$ and
+$L_{01}=-\Li_2(t)$. The poles at $t=0$ cancel in the sum. The same method gives the integral over $t$.
+The end point $t=1$ leaves six constants.
+
+\subsection{The constants}
+
+With $x=1-t$,
+\begin{align*}
+  L_{01}(1)&=\int_0^1\!\frac{\ln(1-t)}t\,dt=-\frac{\pi^2}6, &
+  L_{21}(1)&=-\int_0^1\!\frac{\ln x}{1+x}\,dx=\frac{\pi^2}{12},\\
+  L_{011}(1)&=\frac12\int_0^1\!\frac{\ln^2(1-t)}t\,dt=\z, &
+  L_{211}(1)&=-\frac12\int_0^1\!\frac{\ln^2x}{1+x}\,dx=-\frac34\z,\\
+  L_{221}(1)&=\int_0^1\!\frac{\ln x\ln(1+x)}{1+x}\,dx=-\frac C2, &
+  L_{021}(1)&=\int_0^1\!\frac{\ln x\ln(1-x)}{1+x}\,dx=I .
+\end{align*}
+The first four follow by expansion in a series. For the last two let
+\[
+  C=\int_0^1\!\frac{\ln^2(1+x)}x\,dx,\quad E=\int_0^1\!\frac{\ln(1-x)\ln(1+x)}x\,dx,\quad
+  K=\int_0^1\!\frac{\ln x\ln(1+x)}{1-x}\,dx .
+\]
+\paragraph{$C$ and $E$.} We have $\int_0^1\ln^2(1-x)\,dx/x=2\z$. The substitution $y=x^2$ gives
+$\int_0^1\ln^2(1-x^2)\,dx/x=\z$. The substitution $y=\frac{1-x}{1+x}$ gives
+$\int_0^1\ln^2\frac{1-x}{1+x}\,\frac{dx}x=2\int_0^1\frac{\ln^2y}{1-y^2}\,dy=\frac72\z$. Expanding the
+squares,
+\[
+  2\z+C+2E=\z,\qquad 2\z+C-2E=\tfrac72\z,
+\]
+so $C=\frac14\z$ and $E=-\frac58\z$.
+
+\paragraph{$I$.} Integration by parts gives $I=K-E$. For a second relation we add four integrals:
+\[
+  \begin{aligned}
+  I+K&+\int_0^1\!\frac{\ln x\ln(1-x)}{1-x}\,dx+\int_0^1\!\frac{\ln x\ln(1+x)}{1+x}\,dx\\
+  &=\int_0^1\!\frac{2\ln x\ln(1-x^2)}{1-x^2}\,dx
+  =\frac12\int_0^1\!\frac{y^{-1/2}\ln y\ln(1-y)}{1-y}\,dy .
+  \end{aligned}
+\]
+The third and the fourth integral are $\z$ and $-\frac C2$. The last one is
+$\partial_p\partial_rB(p,r)$ at $p=\frac12$, $r\to0$, where $B$ is the beta function. It is
+$-\frac12\psi''(\frac12)+(\gamma_{\rm E}+\psi(\frac12))\psi'(\frac12)=7\z-\pi^2\ln2$. So
+$I+K=\frac{21}8\z-\frac{\pi^2}2\ln2$, and
+\[
+  I=\frac{13}8\z-\frac{\pi^2}4\ln2 .
+\]
+
+\subsection{Result}
+
+Inserting the constants gives the table of Section~\ref{sec:IIc}. In $\mu(H)$ the term
+$-\frac12\ln(\lam^2/\kappa^2)$ is left out there. As a check that does not depend on the method, the
+script also integrates the functions of $\tau$ and $v$ of the first subsection numerically. All ten
+terms agree with the table to better than $10^{-17}$.
+
+\section{Details for diagram IId}\label{app:IId}
+
+This appendix gives the computations behind Section~\ref{sec:IId} and Theorem~\ref{thm:IId}. The
+algebra and the integrals are checked exactly by the script \url{checks/iid.py}. The value (57)
+of~\cite{KK} is not used.
+
+\subsection{The self-energy}
+
+Put $P=i\gs p+\kappa$ and $Y=p^2+\kappa^2=-P(P-2\kappa)$, so that $S(p)=-P^{-1}$, and on the mass shell
+$P\psi=0$.
+
+\paragraph{The sign of the loop.} Since $\partial S/\partial p_\mu=S\,i\gamma_\mu S$, the vertex at
+zero momentum transfer is $\Lambda^M_\mu(p,p)=-i\,\partial\Sigma^M/\partial p_\mu$. This is the limit
+$p'\to p''$ of the second identity of Theorem~\ref{thm:ward}, and it shows that $\Sigma^M$ and
+$\Lambda^M$ are taken with the same sign and the same constant.
+
+\paragraph{One loop.} We have $\sum_\rho\gamma_\rho(i\gs p-\kappa)\gamma_\rho=-2(i\gs p+2\kappa)$. With a
+Feynman parameter $u$ for the electron and $1-u$ for the photon, and after the shift $l\to l+up$, the
+denominator is $(l^2+\Lambda^2)^2$, where
+\[
+  \Lambda^2=\Lambda_0^2+u(1-u)\,Y,\qquad \Lambda_0^2=\kappa^2u^2+\lam^2(1-u),
+\]
+and the numerator, without the odd powers of $l$, is $-2[(1-u)P+\kappa(1+u)]$. The difference of the
+two photon masses converges absolutely, so the shift is allowed, and with
+$\int d^4l_E\,[(l^2+\Lambda^2)^{-2}-(l^2+\Lambda_M^2)^{-2}]=\pi^2\ln(\Lambda_M^2/\Lambda^2)$,
+\[
+  \Sigma^M(p)=-2\pi^2i\,f_M(P),\qquad
+  f_M(P)=\int_0^1\!du\,\bigl[(1-u)P+\kappa(1+u)\bigr]\ln\frac{\Lambda_M^2}{\Lambda^2},
+\]
+where $\Lambda_M^2$ is $\Lambda^2$ with $M$ in place of $\lam$.
+
+\paragraph{Renormalization.} $f_M(0)=\delta m_M$ is the shift of the mass (Theorem~\ref{thm:mass}).
+The term $Pf_M'(0)$ gives $S\,Pf_M'(0)\,S=-f_M'(0)\,S$, a multiple of the propagator; it is the
+renormalization of the propagator. With
+$\ln(\Lambda^2/\Lambda_0^2)=\int_0^1dz\,u(1-u)Y/(\Lambda_0^2+u(1-u)Yz)$ and $dY/dP=2\kappa$ at $P=0$,
+\begin{equation}\label{rest}
+  f_M(P)-f_M(0)-Pf_M'(0)=P^2\!\int_0^1\!\!u(1-u)\,du\int_0^1\!\!dz\,
+  \frac{(i\gs p-\kappa)(1-u)R+\kappa(1+u)}{\Lambda_0^2+u(1-u)\,Y z}\;-\;(\lam\to M),
+\end{equation}
+where
+\[
+  R=1-\frac{2\kappa^2u(1+u)z}{\Lambda_0^2}
+\]
+and $(\lam\to M)$ is the same integral with $\Lambda_{0,M}^2$ in place of $\Lambda_0^2$. The
+integrands over $u$ of both sides are equal for every $u$. This is the last term of (22) of~\cite{KK}.
+Since $S=-P^{-1}$, the factor $P^2$ cancels the two propagators, and the first integral in
+\eqref{rest} is $\bar S(p)$ of Theorem~\ref{thm:23}, the finite correction (23).
+
+\paragraph{The same constant as in IIc.} The constant of $P$ is
+\[
+  f_M'(0)=\int_0^1\!du\,\Bigl\{(1-u)\ln\frac{\Lambda_{0,M}^2}{\Lambda_0^2}
+  -2\kappa^2u(1-u^2)\Bigl(\frac1{\Lambda_0^2}-\frac1{\Lambda_{0,M}^2}\Bigr)\Bigr\},
+\]
+and the constant of the vertex is
+$B_M=\int_0^1u\,du\,\{\ln(\Lambda_{0,M}^2/\Lambda_0^2)-2\kappa^2h(u)(\Lambda_0^{-2}-\Lambda_{0,M}^{-2})\}$
+(Theorem~\ref{thm:charge}). For each photon mass the integrands differ by a total derivative,
+\[
+  -(1-2u)\ln\Lambda_0^2-\frac{2\kappa^2u\,[\,1-u^2-h(u)\,]}{\Lambda_0^2}
+  =\frac{d}{du}\Bigl\{-u(1-u)\ln\Lambda_0^2-\tfrac12u^2\Bigr\}.
+\]
+Its integral $-\frac12$ does not depend on the mass and drops out of the difference, so
+$f_M'(0)=B_M$. This is the Ward identity for the constants.
+
+\subsection{The magnetic moment}
+
+From here on $\kappa=1$, and $N_j$, $D_j$ are as in Appendix~\ref{app:petermann}. IId has a mirror image,
+with the self-energy on the other electron line; it gives the same moment (Lemma~\ref{lem:mirror} and
+the remark after it). By Theorems~\ref{thm:43} and~\ref{thm:units}, the amplitude divided by the Dirac
+vertex is
+\begin{equation}\label{ampC}
+  -\Bigl(\frac\alpha\pi\Bigr)^{\!2}\frac1{4\pi^2}\int\!\frac{d^4k_E}{(k^2+\lam^2)D_1}
+  \int_0^1\!\!u(1-u)\,du\int_0^1\!\!dz\;
+  \frac{\gamma_\nu N_1\gamma_\mu\,[N_2(1-u)R+1+u]\,\gamma_\nu}{\Lambda_0^2+u(1-u)z\,D_2}.
+\end{equation}
+We write the last denominator as $u(1-u)z\,(D_2+m_z^2)$, $m_z^2=\Lambda_0^2/(u(1-u)z)$, and combine the
+three denominators with the weights $vw$ for $D_1$, $v(1-w)$ for $D_2+m_z^2$ and $1-v$ for the photon.
+Then $k=vw\,p_1+v(1-w)\,p_2+l$, the sum of the two coefficients is $v$, and the denominator is
+$l^2+\Delta$ with
+\[
+  \Delta=v^2+\lam^2(1-v)+v(1-w)\,m_z^2+O(q^2).
+\]
+The magnetic parts of the two matrices follow from the table of Appendix~\ref{app:petermann}:
+\[
+  [\gamma_\nu N_1\gamma_\mu N_2\gamma_\nu]=2v(1-v),\qquad
+  [\gamma_\nu N_1\gamma_\mu\gamma_\nu]=-2(1-v).
+\]
+They contain no $l^2$. With $2\int d^4l\,(l^2+\Delta)^{-3}=\pi^2/\Delta$, and the moment $-2\mathcal S$
+for a term $\mathcal S\,\sq$, the result in units of $(\alpha/\pi)^2$ is the integral from $0$ to $1$
+over $u,z,v,w$ of
+\begin{equation}\label{momC}
+  u(1-u)\,v(1-v)\,\frac{v(1-u)R-(1+u)}{[v^2+\lam^2(1-v)]\,u(1-u)z+v(1-w)\Lambda_0^2} .
+\end{equation}
+This is (56) of~\cite{KK}. The relations (55), from which Karplus and Kroll obtain it, are also
+confirmed by the script.
+
+\subsection{The infrared term}
+
+Let $\mathcal D$ be the denominator in \eqref{momC}, and $V=v^2+\lam^2(1-v)$. The only factor that is
+singular for $\lam\to0$ is $1/\Lambda_0^2$ in $R$. It comes with a factor $z$, and
+$z\,u(1-u)V=\mathcal D-v(1-w)\Lambda_0^2$. So the singular part does not depend on $z$ and $w$, and
+\eqref{momC} is equal to
+\begin{equation}\label{split}
+  -2(1-u^2)(1-v)\,\frac{u}{\Lambda_0^2}\,\frac{v^2}{V}
+  +\frac{u(1-u)\,v(1-v)}{\mathcal D}\Bigl\{2(1+u)(1-w)\frac{v^2}{V}+v(1-u)-(1+u)\Bigr\}.
+\end{equation}
+The first term gives, with $\int_0^12(1-v)\,dv=1$,
+\[
+  -\int_0^1\frac{u(1-u^2)}{u^2+\lam^2(1-u)}\,du=\frac12\ln\frac{\lam^2}{\kappa^2}+\frac12+o(1)
+  \qquad(\lam\to0).
+\]
+In the second term we can set $\lam=0$.
+
+\paragraph{Limits.} These estimates are not checked by the script. We have $V\ge v^2$ and
+$\Lambda_0^2\ge u^2$, so the second term in \eqref{split} is bounded for all $\lam$ by
+\[
+  \frac{4(1-u)}{v(1-u)z+u(1-w)}\le 2\Bigl(\frac{1-u}{vzu(1-w)}\Bigr)^{1/2},
+\]
+which is integrable. In the first term, $1-v^2/V\le\lam^2/V$, and its integral over $v$ is $O(\lam)$.
+The product with $\ln\lam$ vanishes in the limit. The integral over $k$ in \eqref{ampC} diverges only in
+the coefficient of $\gamma_\mu$. The magnetic part is defined with the outer regulator, as in
+Appendix~\ref{app:petermann}, and for the same reason the regulator can be removed in the integrand.
+
+\subsection{The remaining integral}
+
+For $\lam=0$ the second term in \eqref{split} is, with $w$ in place of $1-w$,
+\[
+  (1-u)(1-v)\,\frac{(1+u)(2w-1)+v(1-u)}{v(1-u)z+uw} .
+\]
+Replace $v$ by $x=u/(u+v(1-u))$. Then $0<u<x<1$, and the integrand becomes
+\[
+  \frac1{x^2}\;\frac{x-u}{1-u}\;\frac{(1+u)(2w-1)+\frac{1-x}xu}{(1-x)z+xw} .
+\]
+The integrals over $z$, $w$ and $u$ are elementary:
+\begin{align*}
+  \int_0^1\!\!\int_0^1\!\frac{dz\,dw}{(1-x)z+xw}&=-\frac{(1-x)\ln(1-x)+x\ln x}{x(1-x)},\\
+  \int_0^1\!\!\int_0^1\!\frac{w\,dz\,dw}{(1-x)z+xw}
+  &=\frac1{2(1-x)}\Bigl[-\ln x+\frac{1-x}x+\Bigl(\frac{1-x}x\Bigr)^{\!2}\ln(1-x)\Bigr],\\
+  \int_0^x\frac{x-u}{1-u}\,du&=x+(1-x)\ln(1-x),\\
+  \int_0^x\frac{u(x-u)}{1-u}\,du&=x-\tfrac12x^2+(1-x)\ln(1-x).
+\end{align*}
+One integral remains. Its integrand is
+\begin{equation}\label{oneC}
+  \frac{1-x^2}{x^4}\ln^2(1-x)-\frac{1-x}{x^3}\ln x\ln(1-x)-\frac{2-x}{2x^2}\ln x
+  +\frac{6-2x-x^2}{2x^3}\ln(1-x)+\frac{4-x}{2x^2} .
+\end{equation}
+A primitive of \eqref{oneC} is
+\begin{equation}\label{prim}
+  \begin{aligned}
+  G(x)={}&\frac{(1-x)^2}{2x^2}\ln x\ln(1-x)+\frac{2-3x}{4x}\ln x-\frac{(1-x)^2(1+2x)}{3x^3}\ln^2(1-x)\\
+  &-\frac{(1-x)(11+3x)}{12x^2}\ln(1-x)-\frac7{12x}-\frac13\Li_2(x),
+  \end{aligned}
+\end{equation}
+which is checked by differentiation, with $\Li_2'(x)=-\ln(1-x)/x$. At the end points
+\[
+  G(1)=-\frac7{12}-\frac{\pi^2}{18},\qquad \lim_{x\to0}G(x)=-\frac{13}{24} .
+\]
+For the second one, insert the power series of $\ln(1-x)$. All negative powers of $x$, and the term
+with $\ln x$ alone, cancel. The integral is $G(1)-G(0)=-\frac1{24}-\frac{\pi^2}{18}$. Together with the
+$\frac12$ from the infrared term,
+\[
+  \mu^{\rm IId}=\frac{11}{24}-\frac{\pi^2}{18}+\frac12\ln\frac{\lam^2}{\kappa^2}
+  =-0.0899780\ldots+\frac12\ln\frac{\lam^2}{\kappa^2},
+\]
+which is (57) of~\cite{KK}.
+
+\paragraph{Numerical check.} The script integrates \eqref{momC} numerically for 16 photon masses
+between $0.1$ and $0.004$ and extrapolates to $\lam=0$, without using \eqref{split}. The result is
+$-0.089978$ after the logarithm is subtracted.
+
 \section{The Lean formalization}\label{app:lean}
 \sloppy
 
@@ -1054,8 +1705,12 @@ the mirror images for arbitrary momenta), \lean{K31}, \lean{LamSq}, \lean{Lam0Sq
 
 \paragraph{What is not in Lean.} The three points of Section~\ref{sec:intro}: the position-space
 integrals for the Feynman propagators, the rotation $d^4k=i\,d^4k_E$, and the order of $M\to\infty$
-and $\int d^4k$. Besides, the check of the normalization with Schwinger's one-loop moment in
-Section~\ref{sec:moment} is by hand.
+and $\int d^4k$. Besides, the check of the normalization with Schwinger's one-loop moment
+(Appendix~\ref{app:petermann}) is by hand. The second route to the value of IIc, through Petermann's
+integrals in Appendices~\ref{app:petermann} and~\ref{app:closed}, is checked by computer algebra and
+not in Lean, except for Petermann's terms (2.2); Lean proves the same value by the route of
+Section~\ref{sec:IIc}. Of Appendix~\ref{app:IId}, the self-energy, its renormalization and the
+moment are in Lean, by a different reduction of the last integrals.
 
 \begin{thebibliography}{99}
 \bibitem{UC} A.~Unzicker and O.~Consa, \emph{The Mathematical Verification Challenge of Feynman
@@ -1068,11 +1723,7 @@ Section~\ref{sec:moment} is by hand.
   \textbf{5}, 677--683 (1958).
 \bibitem{S49} J.~Schwinger, \emph{Quantum electrodynamics. III. The electromagnetic properties of the
   electron---radiative corrections to scattering}, Phys.\ Rev.\ \textbf{76}, 790--817 (1949).
-\bibitem{N1} R.~Stephan, \emph{Diagram IIc: from the amplitude of Karplus and Kroll to the parameter
-  integrals of Petermann}, \url{notes/IIc-parameter-integrals.pdf} in the repository.
-\bibitem{N2} R.~Stephan, \emph{Diagram IIc: the parameter integrals in closed form},
-  \url{notes/IIc-closed-form.pdf} in the repository.
-\bibitem{N3} R.~Stephan, \emph{Diagram IId, and the sum IIc + IId}, \url{notes/IId.pdf} in the
-  repository.
+\bibitem{Pa} E.~Panzer, \emph{Algorithms for the symbolic integration of hyperlogarithms with
+  applications to Feynman integrals}, Comput.\ Phys.\ Commun.\ \textbf{188}, 148--166 (2015).
 \end{thebibliography}
 \end{document}

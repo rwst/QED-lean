@@ -3,3 +3,7 @@
 # See https://creativecommons.org/publicdomain/zero/1.0/
 /.lake/
 __pycache__/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
