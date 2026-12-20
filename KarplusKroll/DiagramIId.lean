@@ -21,6 +21,7 @@ rules in `KarplusKroll.SelfEnergyRenormalized`, and (43) with its prefactor in
 * `KarplusKroll.integrand43`: the integrand of (43) at fixed `k`. In (43) the second numerator is
   printed with `p₁ - k`. It must be `p₂ - k`, as in (54).
 * `KarplusKroll.isMagneticMoment_IId`: the magnetic moment is the integral (56).
+* `KarplusKroll.integrable_vertexIId`: the integral over `k` converges absolutely.
 -/
 
 public section
@@ -410,6 +411,13 @@ lemma volume_restrict_unitSq_prod :
     (volume.restrict unitSq : Measure (ℝ × ℝ)).prod (volume.restrict unitSq)
       = volume.restrict (unitSq ×ˢ unitSq) := by
   rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
+
+/-- The integral over `k` in `KarplusKroll.vertexIId` converges absolutely. -/
+theorem integrable_vertexIId [CompleteSpace A] {lam L : ℝ} (hl : 0 < lam) (hL : lam ≤ L) {n : E4}
+    (hn : ‖n‖ = 1) (μ : Fin 4) :
+    Integrable fun k : E4 => photonReg lam L k • lineIId γ 1 lam (extMom n) k μ :=
+  (integrable_joint_IId hl hL n μ).integral_prod_left.congr
+    (ae_of_all _ fun k => (photonReg_smul_lineIId hl L hn μ k).symm)
 
 /-- **The magnetic moment of diagram IId for a fixed photon mass** `λ > 0` is the integral (56) of
 Karplus and Kroll. -/

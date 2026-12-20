@@ -34,6 +34,7 @@ The list is in [`comparator/theorems.txt`](comparator/theorems.txt).
 | A vertex has at most one magnetic moment $F_2(0)$ | `isMagneticMoment_unique_dirac` |
 | The magnetic moments of IIc and IId in closed form, with their infrared terms | `magneticMoment_IIc_dirac`, `magneticMoment_IId_dirac` |
 | The infrared terms cancel in IIc + IId, and the sum in closed form | `magneticMoment_IIc_add_IId_dirac` |
+| Each graph with its mirror image, both from the rules with the incoming electron at rest, has the moment of (42), (43); and the four graphs together | `magneticMoment_IIc_add_mirror_dirac`, `magneticMoment_IId_add_mirror_dirac`, `magneticMoment_IIc_add_IId_mirrors_dirac` |
 | (42) with (31) as printed is not diagram IIc | `not_tendsto_diagramReg_printed_dirac` |
 | The constant in front, from the rules in position space | `positionIIc_eq`, `positionIIcMirror_eq`, `positionIId_eq`, `positionIIdMirror_eq`, `momentumFactor_eq` |
 | The factors are in the order of the position-space diagrams | `electronLine_mul_vertexIntegrand`, `electronLine_mul_selfIntegrand` |
@@ -69,6 +70,13 @@ Other choices are part of the definitions. They are stated in the docstrings of 
 - For the magnetic moments, $\kappa=1$, the outer photon has a regulator $L$, and $F_2(0)$ is defined by
   `IsMagneticMoment`: first $L\to\infty$, then zero momentum transfer. The finite part of IIc and of IId
   is what remains after $\mp\frac12\ln\lambda^2$ is taken away, for $\lambda\to0$.
+- In the theorems on the mirror images, both graphs are evaluated with the incoming electron at
+  rest. The limit $M\to\infty$ at fixed $k$ is a function `g` of the hypotheses; that it exists is
+  `tendsto_amplitudeReg_add_amplitudeMirror`, and for IId, with $k\ne0$,
+  `tendsto_amplitudeIIdReg_add_amplitudeIIdMirror`; these two are not in the challenge.
+  The constants subtracted are the ones that the renormalization conditions fix (`renormB`,
+  `selfMass`). The vertex is divided by $(\alpha/\pi)^2$ times the vertex of lowest order, so $e\ne0$ and
+  $\hbar c\ne0$ are assumed.
 
 ## Steps between the theorems
 
@@ -125,4 +133,5 @@ These changes of the challenge were tried, and the comparator rejects them:
 
 - the printed sign of (31) in `tendsto_subtractedIIc`;
 - the opposite sign of the subtracted constant `Z` in the definition `subtractedIId`;
-- $-8/3$ in place of $-7/3$ in `magneticMoment_IIc_add_IId_dirac`.
+- $-8/3$ in place of $-7/3$ in `magneticMoment_IIc_add_IId_dirac`;
+- in the mirror image `amplitudeMirror`, the momentum $p_1$ in place of $p_2$ in the last propagator.

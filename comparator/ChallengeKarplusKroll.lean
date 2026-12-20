@@ -520,6 +520,13 @@ subtracted constant is the value of the same integral on the mass shell, see
 `KarplusKroll.spinor_integral_onShell`. -/
 @[expose] noncomputable def innerLoop (γ : Fin 4 → A) (κ lam M : ℝ) (a b : E4) (ν : Fin 4) : A :=
   I • ((∫ l, vertexIntegrand γ κ lam M a b ν l) - (-(2 * Real.pi ^ 2 * renormB κ lam M) : ℂ) • γ ν)
+/-- Diagram IIc, one graph, at fixed momentum `k` of the outer photon: the integrand of `d⁴k`
+between the wave functions of momentum `p₁` and `p₂`. The constant is the one of
+`KarplusKroll.positionIIc_eq`. -/
+@[expose] noncomputable def amplitudeReg (e hc : ℝ) (γ : Fin 4 → A) (κ lam M : ℝ) (p₁ : Fin 4 → ℂ)
+    (k : E4) (μ : Fin 4) : A :=
+  (e * fineStructure e hc ^ 2 / (Real.pi ^ 2 * hc) : ℂ) • ((‖k‖ ^ 2 + lam ^ 2 : ℝ) : ℂ)⁻¹ •
+    ∑ ν, electronLine γ κ p₁ k μ ν * innerLoop γ κ lam M (-k) 0 ν
 /-- The prefactor of (42). -/
 @[expose] noncomputable def prefactor42 (e hc : ℝ) : ℂ :=
   I * e * fineStructure e hc ^ 2 / (4 * Real.pi ^ 4 * hc) * (2 * Real.pi) ^ 4
@@ -592,6 +599,15 @@ vertex in IIc, see `KarplusKroll.selfB_eq_renormB`. -/
 @[expose] noncomputable def selfLoop (γ : Fin 4 → A) (κ lam M : ℝ) (a : E4) : A :=
   I • ((∫ l, selfIntegrand γ κ lam M a l) - (-(2 * Real.pi ^ 2 * selfMass κ lam M) : ℂ) • 1
     - (-(2 * Real.pi ^ 2 * renormB κ lam M) : ℂ) • diracOp γ κ (mom κ a))
+/-- Diagram IId, one graph, at fixed momentum `k` of the outer photon: the integrand of `d⁴k`
+between the wave functions of momentum `p₁` and `p₂`, with the incoming electron at rest. The
+constant is the one of `KarplusKroll.positionIId_eq`. -/
+@[expose] noncomputable def amplitudeIIdReg (e hc : ℝ) (γ : Fin 4 → A) (κ lam M : ℝ)
+    (p₁ : Fin 4 → ℂ) (k : E4) (μ : Fin 4) : A :=
+  (e * fineStructure e hc ^ 2 / (Real.pi ^ 2 * hc) : ℂ) • ((‖k‖ ^ 2 + lam ^ 2 : ℝ) : ℂ)⁻¹ •
+    ∑ ν, γ ν * electronProp γ κ (p₁ - fun i => (k i : ℂ)) * γ μ
+      * (electronProp γ κ (mom κ (-k)) * selfLoop γ κ lam M (-k) * electronProp γ κ (mom κ (-k)))
+      * γ ν
 /-- The prefactor of (43). -/
 @[expose] noncomputable def prefactor43 (e hc : ℝ) : ℂ :=
   -(I * e * fineStructure e hc ^ 2 / (4 * Real.pi ^ 4 * hc)) * (2 * Real.pi) ^ 4
@@ -625,6 +641,123 @@ theorem prefactor42_smul_integral (γ : Fin 4 → A) (hl : 0 < lam) (e hc L : �
         • integrand42 γ (-1) 1 lam (extMom n) k μ
       = (prefactorDirac e hc * ((fineStructure e hc / Real.pi) ^ 2 : ℝ)) • vertexIIc γ lam L n μ := by
   sorry
+end KarplusKroll
+end
+-- KarplusKroll.MirrorMoment
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+public section
+open Complex MeasureTheory Filter Topology
+open scoped RealInnerProductSpace
+namespace KarplusKroll
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] {γ : Fin 4 → A} {κ lam M e hc : ℝ}
+/-- The integrand of the inner vertex (27) for arbitrary electron momenta `p' - l` and `p'' - l`. -/
+@[expose] noncomputable def vertexIntegrandP (γ : Fin 4 → A) (κ lam M : ℝ) (p' p'' : Fin 4 → ℂ)
+    (μ : Fin 4) (l : E4) : A :=
+  photonReg lam M l • ∑ ν, γ ν * electronProp γ κ (p' - fun i => (l i : ℂ)) * γ μ
+    * electronProp γ κ (p'' - fun i => (l i : ℂ)) * γ ν
+/-- The renormalized inner vertex for arbitrary electron momenta, as in `KarplusKroll.innerLoop`. -/
+@[expose] noncomputable def innerLoopP (γ : Fin 4 → A) (κ lam M : ℝ) (p' p'' : Fin 4 → ℂ)
+    (ν : Fin 4) : A :=
+  I • ((∫ l, vertexIntegrandP γ κ lam M p' p'' ν l)
+    - (-(2 * Real.pi ^ 2 * renormB κ lam M) : ℂ) • γ ν)
+/-- **The mirror image of diagram IIc** at fixed momentum `k` of the outer photon, between an
+outgoing electron of momentum `p₁` and an incoming electron of momentum `p₂`: the corrected vertex
+is next to the outgoing electron. The constant is the one of `KarplusKroll.positionIIcMirror_eq`. -/
+@[expose] noncomputable def amplitudeMirror (e hc : ℝ) (γ : Fin 4 → A) (κ lam M : ℝ)
+    (p₁ p₂ : Fin 4 → ℂ) (k : E4) (μ : Fin 4) : A :=
+  (e * fineStructure e hc ^ 2 / (Real.pi ^ 2 * hc) : ℂ) • ((‖k‖ ^ 2 + lam ^ 2 : ℝ) : ℂ)⁻¹ •
+    ∑ ν, innerLoopP γ κ lam M p₁ (p₁ - fun i => (k i : ℂ)) ν
+      * electronProp γ κ (p₁ - fun i => (k i : ℂ)) * γ μ
+      * electronProp γ κ (p₂ - fun i => (k i : ℂ)) * γ ν
+section Dirac
+open scoped Matrix.Norms.Operator
+/-- **The magnetic moment of diagram IIc with its mirror image** in units of `(α/π)²`, for Dirac
+matrices: the two graphs between the outgoing electron `i n` and the incoming electron at rest,
+evaluated from the Feynman rules, give the value of Petermann. -/
+theorem magneticMoment_IIc_add_mirror_dirac :
+    ∃ m : ℝ → ℝ, (∀ lam, 0 < lam → ∀ e hc : ℝ, e ≠ 0 → hc ≠ 0 →
+      ∀ g : E4 → E4 → Fin 4 → Matrix (Fin 4) (Fin 4) ℂ,
+      (∀ n, ‖n‖ = 1 → n ≠ restVec → ∀ k μ, Tendsto (fun M =>
+        amplitudeReg e hc diracGamma 1 lam M (extMom n) k μ
+          + amplitudeMirror e hc diracGamma 1 lam M (extMom n) (extMom restVec) k μ) atTop
+        (𝓝 (g n k μ))) →
+      IsMagneticMoment diracGamma (fun L n μ =>
+        (prefactorDirac e hc * ((fineStructure e hc / Real.pi) ^ 2 : ℝ))⁻¹
+          • I • ∫ k : E4, (((L ^ 2 - lam ^ 2) / (‖k‖ ^ 2 + L ^ 2) : ℝ) : ℂ) • g n k μ)
+        (m lam : ℂ)) ∧
+      Tendsto (fun lam => m lam + 1 / 2 * Real.log (lam ^ 2)) (𝓝[>] 0)
+        (𝓝 (-67 / 24 + Real.pi ^ 2 / 18 + Real.pi ^ 2 / 3 * Real.log 2
+          - 1 / 2 * (riemannZeta 3).re)) := by
+  sorry
+end Dirac
+end KarplusKroll
+end
+-- KarplusKroll.MirrorIId
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+public section
+open Complex MeasureTheory Filter Topology
+namespace KarplusKroll
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] {γ : Fin 4 → A} {κ lam M e hc : ℝ}
+/-- The integrand of the self-energy (15) for an arbitrary electron momentum `p - l`. -/
+@[expose] noncomputable def selfIntegrandP (γ : Fin 4 → A) (κ lam M : ℝ) (p : Fin 4 → ℂ)
+    (l : E4) : A :=
+  photonReg lam M l • ∑ ν, γ ν * electronProp γ κ (p - fun i => (l i : ℂ)) * γ ν
+/-- The renormalized self-energy for an arbitrary momentum, as in `KarplusKroll.selfLoop`. -/
+@[expose] noncomputable def selfLoopP (γ : Fin 4 → A) (κ lam M : ℝ) (p : Fin 4 → ℂ) : A :=
+  I • ((∫ l, selfIntegrandP γ κ lam M p l) - (-(2 * Real.pi ^ 2 * selfMass κ lam M) : ℂ) • 1
+    - (-(2 * Real.pi ^ 2 * renormB κ lam M) : ℂ) • diracOp γ κ p)
+/-- **The mirror image of diagram IId** at fixed momentum `k` of the outer photon, between an
+outgoing electron of momentum `p₁` and an incoming electron of momentum `p₂`: the self-energy is on
+the outgoing electron. The constant is the one of `KarplusKroll.positionIIdMirror_eq`. -/
+@[expose] noncomputable def amplitudeIIdMirror (e hc : ℝ) (γ : Fin 4 → A) (κ lam M : ℝ)
+    (p₁ p₂ : Fin 4 → ℂ) (k : E4) (μ : Fin 4) : A :=
+  (e * fineStructure e hc ^ 2 / (Real.pi ^ 2 * hc) : ℂ) • ((‖k‖ ^ 2 + lam ^ 2 : ℝ) : ℂ)⁻¹ •
+    ∑ ν, γ ν
+      * (electronProp γ κ (p₁ - fun i => (k i : ℂ)) * selfLoopP γ κ lam M (p₁ - fun i => (k i : ℂ))
+        * electronProp γ κ (p₁ - fun i => (k i : ℂ)))
+      * γ μ * electronProp γ κ (p₂ - fun i => (k i : ℂ)) * γ ν
+section Dirac
+open scoped Matrix.Norms.Operator
+/-- **The magnetic moment of diagram IId with its mirror image** in units of `(α/π)²`, for Dirac
+matrices: the value of Karplus and Kroll. -/
+theorem magneticMoment_IId_add_mirror_dirac :
+    ∃ m : ℝ → ℝ, (∀ lam, 0 < lam → ∀ e hc : ℝ, e ≠ 0 → hc ≠ 0 →
+      ∀ g : E4 → E4 → Fin 4 → Matrix (Fin 4) (Fin 4) ℂ,
+      (∀ n, ‖n‖ = 1 → n ≠ restVec → ∀ k, k ≠ 0 → ∀ μ, Tendsto (fun M =>
+        amplitudeIIdReg e hc diracGamma 1 lam M (extMom n) k μ
+          + amplitudeIIdMirror e hc diracGamma 1 lam M (extMom n) (extMom restVec) k μ) atTop
+        (𝓝 (g n k μ))) →
+      IsMagneticMoment diracGamma (fun L n μ =>
+        (prefactorDirac e hc * ((fineStructure e hc / Real.pi) ^ 2 : ℝ))⁻¹
+          • I • ∫ k : E4, (((L ^ 2 - lam ^ 2) / (‖k‖ ^ 2 + L ^ 2) : ℝ) : ℂ) • g n k μ)
+        (m lam : ℂ)) ∧
+      Tendsto (fun lam => m lam - 1 / 2 * Real.log (lam ^ 2)) (𝓝[>] 0)
+        (𝓝 (11 / 24 - Real.pi ^ 2 / 18)) := by
+  sorry
+/-- **The four graphs of IIc and IId**, each with its mirror image and each evaluated from the
+Feynman rules between `i n` and the electron at rest, in units of `(α/π)²`, for Dirac matrices. The
+infrared terms cancel. -/
+theorem magneticMoment_IIc_add_IId_mirrors_dirac :
+    ∃ m : ℝ → ℝ, (∀ lam, 0 < lam → ∀ e hc : ℝ, e ≠ 0 → hc ≠ 0 →
+      ∀ g₁ g₂ : E4 → E4 → Fin 4 → Matrix (Fin 4) (Fin 4) ℂ,
+      (∀ n, ‖n‖ = 1 → n ≠ restVec → ∀ k μ, Tendsto (fun M =>
+        amplitudeReg e hc diracGamma 1 lam M (extMom n) k μ
+          + amplitudeMirror e hc diracGamma 1 lam M (extMom n) (extMom restVec) k μ) atTop
+        (𝓝 (g₁ n k μ))) →
+      (∀ n, ‖n‖ = 1 → n ≠ restVec → ∀ k, k ≠ 0 → ∀ μ, Tendsto (fun M =>
+        amplitudeIIdReg e hc diracGamma 1 lam M (extMom n) k μ
+          + amplitudeIIdMirror e hc diracGamma 1 lam M (extMom n) (extMom restVec) k μ) atTop
+        (𝓝 (g₂ n k μ))) →
+      IsMagneticMoment diracGamma (fun L n μ =>
+        ((prefactorDirac e hc * ((fineStructure e hc / Real.pi) ^ 2 : ℝ))⁻¹
+          • I • ∫ k : E4, (((L ^ 2 - lam ^ 2) / (‖k‖ ^ 2 + L ^ 2) : ℝ) : ℂ) • g₁ n k μ)
+        + (prefactorDirac e hc * ((fineStructure e hc / Real.pi) ^ 2 : ℝ))⁻¹
+          • I • ∫ k : E4, (((L ^ 2 - lam ^ 2) / (‖k‖ ^ 2 + L ^ 2) : ℝ) : ℂ) • g₂ n k μ)
+        (m lam : ℂ)) ∧
+      Tendsto m (𝓝[>] 0)
+        (𝓝 (-7 / 3 + Real.pi ^ 2 / 3 * Real.log 2 - 1 / 2 * (riemannZeta 3).re)) := by
+  sorry
+end Dirac
 end KarplusKroll
 end
 -- KarplusKroll.Subtraction

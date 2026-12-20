@@ -61,8 +61,8 @@
   what the Feynman rules give only if the sign of one term in their Eq.~(31) is changed; with the
   sign as printed, (42) is provably not the amplitude of IIc. In Eq.~(43), the amplitude of IId, one
   momentum is printed wrong. Every step from the Feynman rules in momentum space to the closed forms
-  is proved in Lean with the three standard axioms only, except a symmetry argument for the mirror
-  graphs, which is given by hand, and the main statements are certified by Lean's comparator tool. The derivation by hand is written out here; the Lean declarations are
+  is proved in Lean with the three standard axioms only, including the symmetry argument for the
+  mirror graphs, and the main statements are certified by Lean's comparator tool. The derivation by hand is written out here; the Lean declarations are
   listed in the appendix.
 \end{abstract}
 
@@ -109,9 +109,8 @@ know \emph{what} is proved can read that file; Lean guarantees \emph{that} it is
 guarantee that the definitions describe the physics. For this reason every definition is also given
 here, in the notation of~\cite{KK}.
 
-\paragraph{What is a definition and what is proved.} Four points are not proved in Lean. Three of
-them belong to the definition of the diagram, as they do in~\cite{KK}, and the fourth is proved by
-hand:
+\paragraph{What is a definition and what is proved.} Three points are not proved in Lean. They
+belong to the definition of the diagram, as they do in~\cite{KK}:
 \begin{enumerate}
   \item The Feynman rules are applied in momentum space. Their constant is derived from the rules in
     position space (Theorem~\ref{thm:position}), but only for propagators with a Fourier inversion
@@ -123,9 +122,9 @@ hand:
     $M\to\infty$ of the inner regulator is taken at fixed outer momentum $k$, before the integral
     over $k$. This is the prescription of~\cite{KK}. We do not prove that the other order of the
     limits gives the same.
-  \item The two mirror-image graphs of IIc have the same magnetic moment. This is shown by hand in
-    Lemma~\ref{lem:mirror}.
 \end{enumerate}
+The symmetry that gives the factor $2$ in (42) and (43), that each graph and its mirror image have
+the same magnetic moment, is proved in Lean (Lemma~\ref{lem:mirror}).
 Points marked \hand in the text are not checked in Lean. Everything else is.
 
 \paragraph{Companion material.} The repository contains three notes with more detail: the derivation
@@ -395,27 +394,66 @@ The proof computes the difference of the two limits. It is a multiple of $\gamma
 is an explicit integral over $u,v$ that does not vanish under the stated conditions.
 \Lean{\lean{not_tendsto_diagramReg_printed_dirac}.}
 
+Theorem~\ref{thm:42} compares $G$ with the mirror graph in another frame: the mirror graph there has
+the \emph{outgoing} electron at rest. The magnetic moment (Section~\ref{sec:moment}) is defined with
+the \emph{incoming} electron at rest, for both graphs. The next lemma closes this gap. Here
+$\tilde G^M_Z(p_1,p_2,k)$ is the mirror graph for arbitrary momenta, with the corrected vertex next to the
+outgoing electron $p_1$.
+
 \begin{lemma}[the mirror image]\label{lem:mirror}
-  \hand The mirror graph $\tilde G$ and the graph $G$ of IIc, both taken between the external
-  electrons $p_1$ (out) and $p_2$ (in), have the same form factors $F_1$ and $F_2$.
-\end{lemma}
-\begin{proof}
-  Write $V(a,b)$ for the graph with outgoing momentum $a$ and incoming $b$. Reading the factors
-  backwards, $\tilde G(a,b)=\rho\bigl(G(b,a)\bigr)$. The projector $\Pi(p)=\kappa-i\gs p$ on solutions
-  of the Dirac equation satisfies $\rho(\Pi(p))=\Pi(p)$. If
-  $\Pi(b)G_\mu(b,a)\Pi(a)=\Pi(b)\bigl[F_1\gamma_\mu-\frac{F_2}2\sigma_{\mu\nu}(b-a)_\nu+H(b-a)_\mu\bigr]
-  \Pi(a)$, then applying $\rho$ and using $\rho(\sigma_{\mu\nu}q_\nu)=-\sigma_{\mu\nu}q_\nu$,
+  Let $\kappa=1$, $\lam>0$, $Z_M=-2\pi^2iB_M$, and let $p_1=in$, $p_2=ie$ be the electrons of
+  Section~\ref{sec:moment}, $n\ne e$. Then for every real $k$
   \[
-    \Pi(a)\tilde G_\mu(a,b)\Pi(b)=\Pi(a)\bigl[F_1\gamma_\mu-\tfrac{F_2}2\sigma_{\mu\nu}(a-b)_\nu
-    +H(b-a)_\mu\bigr]\Pi(b).
+    G^M_{Z_M}(p_1,k)+\tilde G^M_{Z_M}(p_1,p_2,k)\ \xrightarrow{M\to\infty}\
+    \tfrac12 c_{42}\,I_{42}(p_1,k)+U^{-1}\Bigl[\sum_\nu R_{\mu\nu}\,
+      \rho\bigl(\tfrac12 c_{42}\,I_{42,\nu}(p_1,Rk)\bigr)\Bigr]U ,
   \]
-  So $\tilde G(a,b)$ has the form factors $F_1,F_2$ of $G(b,a)$. Finally, $G(b,a)$ and $G(a,b)$ have
-  the same form factors: the rotation by $\pi$ in a plane that contains $a-b$ and is orthogonal to
-  $a+b$ exchanges $a$ and $b$, and the graph is covariant under rotations, because the propagators,
-  the regulators and the measures $d^4k$, $d^4l$ are invariant.
+  with $c_{42}$ the prefactor of (42) and $R$, $U$ as in the proof. After the integral over $k$
+  with the outer regulator, in the units of Theorem~\ref{thm:units}, the two graphs give
+  $\frac12V^{\rm IIc}_\mu+U^{-1}\bigl[\sum_\nu R_{\mu\nu}\rho(\frac12V^{\rm IIc}_\nu)\bigr]U$. The
+  second term has the form factors $F_1$, $F_2$ of the first and the opposite $H$. So IIc with its
+  mirror image has the magnetic moment of $V^{\rm IIc}$, the vertex built from (42).
+\end{lemma}
+\Lean{\lean{reflConj_gamma}, \lean{reflConj_amplitudeMirror} (\texttt{Reflection},
+\texttt{MirrorMoment}), \lean{tendsto_amplitudeReg_add_amplitudeMirror},
+\lean{HasFormFactors.mirror}, \lean{isMagneticMoment_IIc_add_mirror},
+\lean{magneticMoment_IIc_add_mirror_dirac}.}
+\begin{proof}
+  Let $w=n-e$ and let $R$ be the reflection $Rv=v-2(w\cdot v)\,w/w^2$. Since $|n|=|e|$, $Rn=e$ and
+  $Re=n$. Let $\gamma_5=\gamma_1\gamma_2\gamma_3\gamma_4$ and $U=\gamma_5\gs w$. From the Clifford
+  relation, $\gamma_5$ anticommutes with every $\gamma_\mu$, $\gamma_5^2=1$ and
+  $\gs w\gamma_\mu\gs w=2w_\mu\gs w-w^2\gamma_\mu$. Hence $U^2=-w^2$ and
+  $U\gamma_\mu U^{-1}=\sum_\nu R_{\mu\nu}\gamma_\nu$. It follows that $U\gs pU^{-1}=\gs{(Rp)}$ for
+  complex $p$, that $US(p)U^{-1}=S(Rp)$ because $(Rp)^2=p^2$, and that a contracted pair
+  $\sum_\nu\gamma_\nu X\gamma_\nu$ goes to $\sum_\nu\gamma_\nu(UXU^{-1})\gamma_\nu$, because $R$ is
+  orthogonal. The photon propagators and the measures $d^4l$, $d^4k$ are invariant under $R$. So, for
+  every $M$ and with the substitution $l\to Rl$ in the inner loop,
+  \[
+    U\,\tilde G^M_\mu(p_1,p_2,k)\,U^{-1}=\sum_\nu R_{\mu\nu}\,\tilde G^M_\nu(Rp_1,Rp_2,Rk)
+    =\sum_\nu R_{\mu\nu}\,\tilde G^M_\nu(p_2,p_1,Rk).
+  \]
+  On the right the outgoing electron is at rest, and there $\tilde G^M=\rho(G^M)$ with the momenta
+  exchanged, as used for Theorem~\ref{thm:42}; $\rho$ is an involution. The limit $M\to\infty$ of
+  $G^M$ is $\frac12c_{42}I_{42}$ by Theorem~\ref{thm:42}. This gives the limit in the lemma. In the
+  integral over $k$ the substitution $k\to Rk$ leaves the regulator and $d^4k$ unchanged, and
+  $\rho$ and $X\mapsto UXU^{-1}$ are linear and continuous; the integrals converge absolutely
+  (Section~\ref{sec:moment}). This gives the vertex in the lemma.
+
+  For the form factors, suppose
+  $\Pi(n)V_\mu\Pi(e)=\Pi(n)\bigl[F_1\gamma_\mu-\frac{F_2}2\sigma_{\mu\nu}q_\nu+H(n-e)_\mu\bigr]\Pi(e)$
+  with $q=i(n-e)$. Apply $\rho$: it fixes $\gamma_\mu$ and the projectors $\Pi(p)=1+\gs p$ and
+  reverses products, so $\rho(\sigma_{\mu\nu}q_\nu)=-\sigma_{\mu\nu}q_\nu$ and
+  $\Pi(e)\rho(V_\mu)\Pi(n)=\Pi(e)\bigl[F_1\gamma_\mu+\frac{F_2}2\sigma_{\mu\nu}q_\nu+H(n-e)_\mu\bigr]\Pi(n)$.
+  Now apply $X\mapsto U^{-1}XU$ and sum with $R_{\mu\nu}$: the projectors are exchanged,
+  $U^{-1}\Pi(e)U=\Pi(n)$, the gamma matrices come back, and $Rq=-q$, $R(n-e)=-(n-e)$. The result is
+  $\Pi(n)\bigl[F_1\gamma_\mu-\frac{F_2}2\sigma_{\mu\nu}q_\nu-H(n-e)_\mu\bigr]\Pi(e)$. The sum with
+  $\frac12V$ therefore has the form factors $F_1$, $F_2$ and $0$, so its magnetic moment is that of
+  $V$.
 \end{proof}
-So the magnetic moment of IIc with its mirror image is that of $G+\rho(\tilde G)$, which is the
-magnetic moment of (42). The same holds for IId.
+The same holds for IId, where the self-energy has no free index and is simply covariant,
+$U\Sigma^M(p)U^{-1}=\Sigma^M(Rp)$ (Lean: \lean{reflConj_selfLoopP},
+\lean{isMagneticMoment_IId_add_mirror}, \lean{magneticMoment_IId_add_mirror_dirac} in
+\texttt{MirrorIId}).
 
 \section{Diagram IId: Eqs.~(22), (23) and (43)}\label{sec:IId}
 
@@ -792,7 +830,10 @@ every $M$.
 \Lean{\lean{magneticMoment_IIc_add_IId_dirac}, \lean{magneticMoment_IIc_add_IId}.}
 
 The theorem is proved from Theorems~\ref{thm:IIc} and~\ref{thm:IId}: the moment of a sum is the
-sum of the moments, and the logarithms cancel. So the combined value follows from the two separate
+sum of the moments, and the logarithms cancel. With Lemma~\ref{lem:mirror} and its analogue for
+IId, the same value is the magnetic moment of the four graphs, IIc and IId each with its mirror
+image, evaluated from the Feynman rules with the incoming electron at rest (Lean:
+\lean{magneticMoment_IIc_add_IId_mirrors_dirac}). So the combined value follows from the two separate
 ones, as~\cite{UC} require, and not the other way round.
 
 \section{The requirements of the challenge}\label{sec:challenge}
@@ -802,7 +843,9 @@ including its prefactor (Theorems~\ref{thm:position} and~\ref{thm:42}), and comp
 agree if and only if the sign of the off-shell term in (31) is corrected
 (Theorems~\ref{thm:numerator}, \ref{thm:42}, \ref{thm:printed}). This is a substantive
 incompatibility of (42) as printed with diagram IIc, and the corrected form is the amplitude. The same
-is done for IId and (43) (Theorem~\ref{thm:43}).
+is done for IId and (43) (Theorem~\ref{thm:43}). The mirror images, which give the factor $2$ in
+the prefactors of (42) and (43), are evaluated from the rules as well, and they have the same
+magnetic moment (Lemma~\ref{lem:mirror}).
 
 \paragraph{2. Derivation and conventions.} All steps are in Sections~\ref{sec:rules}--\ref{sec:sum}.
 The conventions:
@@ -830,7 +873,7 @@ Euclidean integrals & $d^4k=i\,d^4k_E$ & documented in~\cite{KK}, (19)--(20); pa
 external legs & electrons on the mass shell, vertex between on-shell spinors; self-energies of the
   external lines are not part of IIc and IId & documented in~\cite{KK}, (10) (Section~\ref{sec:rules})\\
 symmetry & factor 2 from the mirror image (Thm.~\ref{thm:42}, Lemma~\ref{lem:mirror}) & documented
-  in~\cite{KK}; justified in Section~\ref{sec:42}\\
+  in~\cite{KK}; proved in Lean (Section~\ref{sec:42})\\
 $F_2(0)$ & Definition~\ref{def:moment}; unique by Thm.~\ref{thm:unique} & made precise and justified in
   Section~\ref{sec:moment}\\
 allocation IIc/IId & same constant $B$ in vertex and self-energy (Thm.~\ref{thm:ward}); IR scale
@@ -926,7 +969,7 @@ lake comparator --config comparator/comparator.json
 (Linux, with \texttt{bubblewrap}) checks that the repository proves exactly these statements, with
 the definitions compared by value, that only the three standard axioms are used, and that the kernel
 accepts the proofs. The list of certified theorems is \url{comparator/theorems.txt}; it contains the
-24 declarations marked $\ast$ below. See \url{COMPARATOR.md}.
+27 declarations marked $\ast$ below. See \url{COMPARATOR.md}.
 
 \medskip
 \begin{center}\small
@@ -947,6 +990,13 @@ Thm.~\ref{thm:42} & \lean{tendsto_subtractedIIc}$^\ast$ (\texttt{Subtraction}),
   \lean{tendsto_amplitude_add_mirror_dirac} (\texttt{Prefactor}), \lean{tendsto_diagramReg_dirac}
   (\texttt{DiracMatrices}); the factors: \lean{electronLine_mul_vertexIntegrand}$^\ast$, the
   reversal: \lean{reversal_diracGamma}$^\ast$ (\texttt{Prefactor})\\
+Lemma~\ref{lem:mirror} & \lean{reflConj_gamma}, \lean{reflConj_slash}, \lean{sum_reflIdx_mul_mul}
+  (\texttt{Reflection}), \lean{reflConj_amplitudeMirror}, \lean{amplitudeMirror_extMom},
+  \lean{tendsto_amplitudeReg_add_amplitudeMirror}, \lean{HasFormFactors.mirror},
+  \lean{isMagneticMoment_IIc_add_mirror}, \lean{magneticMoment_IIc_add_mirror_dirac}$^\ast$
+  (\texttt{MirrorMoment}); for IId: \lean{reflConj_selfLoopP},
+  \lean{isMagneticMoment_IId_add_mirror}, \lean{magneticMoment_IId_add_mirror_dirac}$^\ast$
+  (\texttt{MirrorIId})\\
 Thm.~\ref{thm:printed} & \lean{not_tendsto_diagramReg_printed_dirac}$^\ast$ (\texttt{DiracMatrices},
   \texttt{PrintedSign})\\
 Thm.~\ref{thm:mass} & \lean{mass_condition_iff}$^\ast$ (\texttt{Subtraction}), \lean{selfReg_eq},
@@ -965,7 +1015,8 @@ Def.~\ref{def:moment}, Thm.~\ref{thm:unique} & \lean{HasFormFactors}, \lean{IsMa
   (\texttt{DiracMoment})\\
 Thm.~\ref{thm:units} & \lean{prefactor42_smul_integral}$^\ast$,
   \lean{prefactor43_smul_integral}$^\ast$ (\texttt{PrefactorIId})\\
-Convergence & \lean{integrable_vertexIIc} (\texttt{IIcIntegrable})\\
+Convergence & \lean{integrable_vertexIIc} (\texttt{IIcIntegrable}), \lean{integrable_vertexIId}
+  (\texttt{DiagramIId})\\
 Thm.~\ref{thm:IIc} & \lean{magneticMoment_IIc_dirac}$^\ast$ (\texttt{DiracMoment}),
   \lean{magneticMoment_IIc}, \lean{isMagneticMoment_IIc} (\texttt{IIcMoment}); Step~1:
   \lean{shell_integrand_eq} (\texttt{IIcVertex}), \lean{line_mul_reduced} (\texttt{IIcAlgebra});
@@ -981,7 +1032,8 @@ Thm.~\ref{thm:IId} & \lean{magneticMoment_IId_dirac}$^\ast$ (\texttt{DiracMoment
   \lean{magneticMoment_IId} (\texttt{IIdClosed}), \lean{isMagneticMoment_IId} (\texttt{DiagramIId}),
   \lean{tendsto_momentIId} (\texttt{IIdLimit})\\
 Thm.~\ref{thm:sum} & \lean{magneticMoment_IIc_add_IId_dirac}$^\ast$ (\texttt{DiracMoment}),
-  \lean{magneticMoment_IIc_add_IId} (\texttt{IIcMoment})\\
+  \lean{magneticMoment_IIc_add_IId} (\texttt{IIcMoment}); with the mirror images:
+  \lean{magneticMoment_IIc_add_IId_mirrors_dirac}$^\ast$ (\texttt{MirrorIId})\\
 Dirac matrices & \lean{euclideanGamma_diracGamma}$^\ast$ (\texttt{DiracMatrices})\\
 \bottomrule
 \end{tabularx}
@@ -992,15 +1044,18 @@ challenge file: \lean{electronProp}, \lean{photonReg}, \lean{vertexIntegrand}, \
 (the propagators and loops), \lean{ruleFactor}, \lean{positionProp}, \lean{positionIIc},
 \lean{positionIId} (the rules in position space), \lean{momentumFactor}, \lean{vertexLoop},
 \lean{selfEnergyLoop}, \lean{subtractedIIc}, \lean{subtractedIId} and their mirror images (the
-graphs), \lean{K31}, \lean{LamSq}, \lean{Lam0Sq}, \lean{bracket}, \lean{integrand42},
+graphs), \lean{amplitudeReg}, \lean{amplitudeIIdReg}, \lean{amplitudeMirror},
+\lean{amplitudeIIdMirror} with \lean{innerLoopP}, \lean{selfLoopP} (the graphs with their constant,
+the mirror images for arbitrary momenta), \lean{K31}, \lean{LamSq}, \lean{Lam0Sq}, \lean{bracket}, \lean{integrand42},
 \lean{selfBar}, \lean{integrand43} (Eqs.~(31), (29), (18b), (42), (23), (43)), \lean{renormB},
 \lean{selfMass} (the constants), \lean{prefactor42}, \lean{prefactor43}, \lean{prefactorDirac},
 \lean{vertexIIc}, \lean{vertexIId} (the normalization), and \lean{HasFormFactors},
 \lean{IsMagneticMoment} (the moment).
 
-\paragraph{What is not in Lean.} The four points of Section~\ref{sec:intro}: the position-space
-integrals for the Feynman propagators, the rotation $d^4k=i\,d^4k_E$, the order of $M\to\infty$ and
-$\int d^4k$, and Lemma~\ref{lem:mirror}.
+\paragraph{What is not in Lean.} The three points of Section~\ref{sec:intro}: the position-space
+integrals for the Feynman propagators, the rotation $d^4k=i\,d^4k_E$, and the order of $M\to\infty$
+and $\int d^4k$. Besides, the check of the normalization with Schwinger's one-loop moment in
+Section~\ref{sec:moment} is by hand.
 
 \begin{thebibliography}{99}
 \bibitem{UC} A.~Unzicker and O.~Consa, \emph{The Mathematical Verification Challenge of Feynman

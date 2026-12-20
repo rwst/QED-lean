@@ -19,6 +19,10 @@ KarplusKroll.isMagneticMoment_unique_dirac
 KarplusKroll.magneticMoment_IIc_dirac
 KarplusKroll.magneticMoment_IId_dirac
 KarplusKroll.magneticMoment_IIc_add_IId_dirac
+# the mirror images, evaluated from the Feynman rules with the incoming electron at rest
+KarplusKroll.magneticMoment_IIc_add_mirror_dirac
+KarplusKroll.magneticMoment_IId_add_mirror_dirac
+KarplusKroll.magneticMoment_IIc_add_IId_mirrors_dirac
 # (42) with (31) as printed is not diagram IIc
 KarplusKroll.not_tendsto_diagramReg_printed_dirac
 # the constant and the order of the factors, from the rules in position space

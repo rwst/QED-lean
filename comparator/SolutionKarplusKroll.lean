@@ -7,6 +7,7 @@ module
 
 public import KarplusKroll.DiracMatrices
 public import KarplusKroll.DiracMoment
+public import KarplusKroll.MirrorIId
 public import KarplusKroll.PositionIId
 public import KarplusKroll.PositionSpace
 public import KarplusKroll.Prefactor

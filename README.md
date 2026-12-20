@@ -66,7 +66,9 @@ The numbers are those of Section 4 of the challenge.
    - infrared: a photon mass $\lambda$;
    - renormalization: the conditions of [KK] on the charge and the mass, (24) and (22). They are
      hypotheses of the theorems, and each fixes exactly one constant;
-   - symmetry: the factor 2 in (42) and (43) comes from the mirror image of each graph;
+   - symmetry: the factor 2 in (42) and (43) comes from the mirror image of each graph. It is
+     proved that each mirror image, evaluated from the rules in the frame of the magnetic moment, has
+     the same magnetic moment as the graph;
    - external legs: the electrons are on the mass shell. Self-energies of the external lines are not
      part of IIc and IId and are not treated.
 
@@ -131,6 +133,10 @@ All theorems below are in the namespace `KarplusKroll`.
 | Magnetic moment of IId as an integral over parameters | (43), (56) | `isMagneticMoment_IId` | [DiagramIId](KarplusKroll/DiagramIId.lean) |
 | Magnetic moment of IId in closed form | (57) | `magneticMoment_IId_dirac` | [DiracMoment](KarplusKroll/DiracMoment.lean) |
 | The sum is finite for $\lambda\to0$ | | `magneticMoment_IIc_add_IId_dirac` | [DiracMoment](KarplusKroll/DiracMoment.lean) |
+| Reflections: $U\gamma_\mu U^{-1}=\sum_\nu R_{\mu\nu}\gamma_\nu$ with $U=\gamma_5\gamma\cdot w$ | | `reflConj_gamma`, `reflConj_slash` | [Reflection](KarplusKroll/Reflection.lean) |
+| IIc with its mirror image, both from the rules with the incoming electron at rest, has the moment of (42) | (34), (42) | `magneticMoment_IIc_add_mirror_dirac` | [MirrorMoment](KarplusKroll/MirrorMoment.lean) |
+| The same for IId and (43) | (36d), (43) | `magneticMoment_IId_add_mirror_dirac` | [MirrorIId](KarplusKroll/MirrorIId.lean) |
+| The four graphs together | | `magneticMoment_IIc_add_IId_mirrors_dirac` | [MirrorIId](KarplusKroll/MirrorIId.lean) |
 
 The theorems whose names end in `_dirac` are for the usual 4 × 4 Dirac matrices. Most results are
 first proved for any four matrices, or elements of an algebra, with
@@ -184,9 +190,13 @@ read the definitions in the files above. These are the choices made:
   the propagators by definition.
 - **The factor 2 in (42)** comes from the mirror image of IIc, in which the other photon vertex is
   corrected. The two graphs are not equal as matrices. The mirror image is IIc read backwards, with
-  the momenta of the two electrons exchanged. This leaves the coefficients of $\gamma_\mu$ and of the
-  magnetic-moment term $\sigma_{\mu\nu}(p_1-p_2)_\nu$ unchanged. The same holds for IId and the
-  prefactor of (43).
+  the momenta of the two electrons exchanged, so it has the *outgoing* electron at rest. The magnetic
+  moment needs the incoming electron at rest. A reflection $R$ of Euclidean space exchanges the two
+  electrons, and on the gamma matrices it acts by $X\mapsto UXU^{-1}$ with $U=\gamma_5\gamma\cdot w$,
+  $w=n-e$. The graphs are covariant under it. Reading backwards and reflecting leave $F_1$ and $F_2$
+  unchanged and change the sign of the coefficient of $q_\mu$. So IIc with its mirror image, both
+  evaluated from the rules with the incoming electron at rest, has the magnetic moment of (42)
+  (`magneticMoment_IIc_add_mirror_dirac`). The same holds for IId and (43).
 
 ## The magnetic moment of IIc
 
