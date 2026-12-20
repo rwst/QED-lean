@@ -12,7 +12,9 @@ amplitudes, Eqs. (42) and (43), are those of Karplus and Kroll (1950) [KK].
 The work is an answer to *The Mathematical Verification Challenge of Feynman Diagram IIc* by
 A. Unzicker and O. Consa (November 24, 2026). It addresses the six requirements of the challenge
 and its historical objective. How, and with which limits, is said in
-[The requirements of the challenge](#the-requirements-of-the-challenge).
+[The requirements of the challenge](#the-requirements-of-the-challenge). The whole derivation is
+written up, with a table of the Lean declarations, in the paper
+[`paper/paper.pdf`](paper/paper.pdf).
 
 ## Result
 
