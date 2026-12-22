@@ -7,7 +7,7 @@ module
 
 public import KarplusKroll.OuterLoop
 public import KarplusKroll.FormFactors
-import ForMathlib.MeasureTheory.Integral.RadialMoments
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.RadialMoments
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus

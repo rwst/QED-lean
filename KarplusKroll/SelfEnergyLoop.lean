@@ -7,8 +7,8 @@ module
 
 public import KarplusKroll.FeynmanFubini
 public import KarplusKroll.LoopShift
-import ForMathlib.MeasureTheory.Integral.EuclideanLine
-import ForMathlib.MeasureTheory.Integral.InvNormSq
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.EuclideanLine
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.InvNormSq
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Prod
 

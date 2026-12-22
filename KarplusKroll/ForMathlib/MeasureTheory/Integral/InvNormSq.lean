@@ -7,7 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import ForMathlib.MeasureTheory.Integral.EuclideanLine
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.EuclideanLine
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 

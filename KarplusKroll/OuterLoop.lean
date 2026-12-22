@@ -7,8 +7,8 @@ module
 
 public import KarplusKroll.ImaginaryShift
 public import KarplusKroll.Vertex
-import ForMathlib.MeasureTheory.Integral.InvNormSq
-import ForMathlib.MeasureTheory.Integral.RadialMoments
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.InvNormSq
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.RadialMoments
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!

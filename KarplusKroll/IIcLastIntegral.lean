@@ -5,7 +5,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -/
 module
 
-public import ForMathlib.Analysis.SpecialFunctions.LogSqIntegrals
+public import KarplusKroll.ForMathlib.Analysis.SpecialFunctions.LogSqIntegrals
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog

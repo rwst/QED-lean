@@ -6,8 +6,8 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import KarplusKroll.IIdLimit
-public import ForMathlib.Analysis.SpecialFunctions.RealPolylog
-import ForMathlib.MeasureTheory.Integral.FiberSubstitution
+public import KarplusKroll.ForMathlib.Analysis.SpecialFunctions.RealPolylog
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.FiberSubstitution
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv

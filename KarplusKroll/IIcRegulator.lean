@@ -6,7 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import KarplusKroll.IIcPairTerms
-import ForMathlib.MeasureTheory.Integral.FeynmanParameters
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.FeynmanParameters
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.DominatedConvergence

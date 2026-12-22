@@ -5,7 +5,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -/
 module
 
-public import ForMathlib.Analysis.SpecialFunctions.RealPolylog
+public import KarplusKroll.ForMathlib.Analysis.SpecialFunctions.RealPolylog
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

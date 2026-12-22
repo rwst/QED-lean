@@ -6,9 +6,9 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import KarplusKroll.Scales
-public import ForMathlib.MeasureTheory.Integral.FeynmanParameters
+public import KarplusKroll.ForMathlib.MeasureTheory.Integral.FeynmanParameters
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import ForMathlib.MeasureTheory.Integral.InvNormSq
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.InvNormSq
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.Deriv.Inv

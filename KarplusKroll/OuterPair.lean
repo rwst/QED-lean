@@ -6,7 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import KarplusKroll.OuterSquare
-import ForMathlib.MeasureTheory.Integral.FeynmanParameters
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.FeynmanParameters
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!

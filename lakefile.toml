@@ -3,7 +3,15 @@
 # See https://creativecommons.org/publicdomain/zero/1.0/
 
 name = "QEDLean"
-defaultTargets = ["ForMathlib", "KarplusKroll"]
+defaultTargets = ["KarplusKroll"]
+
+# AoP-lean: any of its modules can be imported (`ForMathlib.…`, `ForPhyslib.…`, `EnsembleSpace.…`, …),
+# and through it those of physlib. Its toolchain and its Mathlib and TauCeti pins must equal ours.
+# Only the modules we import get compiled.
+[[require]]
+name = "AoPPhysics"
+git = "https://github.com/rwst/AoP-lean"
+rev = "e6eb5048599a2fff81e12106716f66ec5708cc96"
 
 # Same pins as AoP-lean. Never `lake build TauCeti`: only the modules we import get compiled.
 [[require]]
@@ -16,12 +24,9 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
 
-# Material that belongs in Mathlib, in Mathlib's directory layout.
-[[lean_lib]]
-name = "ForMathlib"
-globs = ["ForMathlib.+"]
-
-# Karplus and Kroll, Phys. Rev. 77, 536 (1950): diagram IIc.
+# Karplus and Kroll, Phys. Rev. 77, 536 (1950): diagram IIc. Material that belongs in Mathlib is in
+# KarplusKroll/ForMathlib, in Mathlib's directory layout. It cannot be a library `ForMathlib` of its
+# own: AoP-lean has one, and Lake then looks for every `ForMathlib` module in both packages.
 [[lean_lib]]
 name = "KarplusKroll"
 globs = ["KarplusKroll.+"]

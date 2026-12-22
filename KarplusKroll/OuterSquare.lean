@@ -7,7 +7,7 @@ module
 
 public import KarplusKroll.LoopWeight
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-import ForMathlib.MeasureTheory.Integral.RadialMoments
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.RadialMoments
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Complex.RealDeriv

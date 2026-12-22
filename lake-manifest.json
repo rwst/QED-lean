@@ -27,6 +27,30 @@
    "configFile": "lakefile.toml"
   },
   {
+   "url": "https://github.com/rwst/AoP-lean",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "e6eb5048599a2fff81e12106716f66ec5708cc96",
+   "name": "AoPPhysics",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "e6eb5048599a2fff81e12106716f66ec5708cc96",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/rwst/physlib",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "a1fe45e4e544eb7059e56de9919a847d67c72236",
+   "name": "physlib",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "a1fe45e4e544eb7059e56de9919a847d67c72236",
+   "inherited": true,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/leanprover-community/plausible",
    "type": "git",
    "subDir": null,

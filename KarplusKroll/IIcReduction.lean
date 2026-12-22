@@ -8,7 +8,7 @@ module
 public import KarplusKroll.IIcInnerIntegral
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import ForMathlib.MeasureTheory.Integral.FiberSubstitution
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.FiberSubstitution
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Group.Measure
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus

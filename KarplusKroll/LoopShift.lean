@@ -6,8 +6,8 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import KarplusKroll.Scales
-import ForMathlib.MeasureTheory.Integral.EuclideanLine
-public import ForMathlib.MeasureTheory.Integral.RadialMoments
+import KarplusKroll.ForMathlib.MeasureTheory.Integral.EuclideanLine
+public import KarplusKroll.ForMathlib.MeasureTheory.Integral.RadialMoments
 import TauCeti.Analysis.Contour.HorizontalLineShift
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 

@@ -278,7 +278,7 @@ lake exe cache get
 lake build
 ```
 
-The version of Lean and the commits of [Mathlib](https://github.com/leanprover-community/mathlib4)
+The version of Lean and the commits of [AoP-lean](https://github.com/rwst/AoP-lean), [Mathlib](https://github.com/leanprover-community/mathlib4)
 and [TauCeti](https://github.com/TauCetiProject/TauCeti) are fixed in the repository. To see which
 axioms a theorem uses, put this in a file `Test.lean` and run `lake env lean Test.lean`:
 
@@ -288,7 +288,7 @@ import KarplusKroll.DiracMoment
 #print axioms KarplusKroll.magneticMoment_IIc_dirac
 ```
 
-General results on integrals and polylogarithms that are missing in Mathlib are in [`ForMathlib/`](ForMathlib/).
+General results on integrals and polylogarithms that are missing in Mathlib are in [`KarplusKroll/ForMathlib/`](KarplusKroll/ForMathlib/).
 
 ## References
 

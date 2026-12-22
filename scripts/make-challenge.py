@@ -40,7 +40,7 @@ THEOREMS = os.path.join(LANE, "theorems.txt")
 AXIOMS = ["propext", "Quot.sound", "Classical.choice"]
 
 # The development: the libraries whose declarations the challenge copies rather than imports.
-DEV_ROOTS = ("ForMathlib", LIB)
+DEV_ROOTS = (LIB,)
 
 HEADER = """/-
 (C) 2026 Ralf Stephan, in collaboration with Claude Code.
