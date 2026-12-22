@@ -31,10 +31,10 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "e6eb5048599a2fff81e12106716f66ec5708cc96",
+   "rev": "99b5475e96894acf4c8fb006f173b5d3c4eab1e3",
    "name": "AoPPhysics",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "e6eb5048599a2fff81e12106716f66ec5708cc96",
+   "inputRev": "99b5475e96894acf4c8fb006f173b5d3c4eab1e3",
    "inherited": false,
    "configFile": "lakefile.toml"
   },
